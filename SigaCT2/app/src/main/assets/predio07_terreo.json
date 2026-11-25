@@ -1,0 +1,2946 @@
+{
+ "schema": "ufsm-ct-predio07-grafo/1.0",
+ "building": {
+  "name": "Prédio 07 - Centro de Tecnologia (CT) - Bloco A",
+  "institution": "UFSM",
+  "address": "Av. Roraima nº 1000, Santa Maria/RS",
+  "source": "Levantamento cadastral CT Bloco A - Prédio 07 (DEZ/2021), plantas 1:100"
+ },
+ "units": {
+  "x": "m",
+  "y": "m",
+  "z": "m",
+  "weight": "m"
+ },
+ "coordinates": {
+  "origin": "canto noroeste do prédio (fachada oeste x fachada norte)",
+  "x": "para leste, ao longo do prédio",
+  "y": "para sul",
+  "z": "cota do piso (térreo = 0,00)"
+ },
+ "directed": false,
+ "weight": "distância a pé em metros (corredores/portas: reta entre os pontos; escadas: comprimento dos lances + patamar)",
+ "floors": [
+  {
+   "id": "T",
+   "name": "Térreo",
+   "z": 0.0
+  }
+ ],
+ "index": {
+  "102-A": "T-102-A",
+  "103": "T-103",
+  "106": "T-106",
+  "107": "T-107",
+  "108": "T-108",
+  "110": "T-110",
+  "111": "T-111",
+  "112": "T-112",
+  "113": "T-113",
+  "114": "T-114",
+  "115": "T-115",
+  "116": "T-116",
+  "117": "T-119",
+  "119": "T-119",
+  "120": "T-120",
+  "121": "T-121",
+  "124": "T-ANTESSALA-DIR",
+  "127": "T-127",
+  "127-C": "T-127-C",
+  "127-D": "T-127-D",
+  "128": "T-128",
+  "129": "T-129",
+  "130": "T-ENTRADA-NORTE",
+  "131": "T-131",
+  "132": "T-132",
+  "133": "T-133",
+  "134": "T-134",
+  "136": "T-136",
+  "137": "T-137",
+  "138": "T-138",
+  "139": "T-139",
+  "140": "T-140",
+  "141": "T-141",
+  "143": "T-143"
+ },
+ "nodes": [
+  {
+   "id": "T-106",
+   "floor": "T",
+   "type": "room",
+   "name": "DACTEC",
+   "number": "106",
+   "label": "106 - DACTEC",
+   "x": 111.83,
+   "y": 2.2,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 25.23
+  },
+  {
+   "id": "T-107",
+   "floor": "T",
+   "type": "room",
+   "name": "SECRETARIA INTEGRADA",
+   "number": "107",
+   "label": "107 - SECRETARIA INTEGRADA",
+   "x": 100.68,
+   "y": 4.82,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 84.24
+  },
+  {
+   "id": "T-108",
+   "floor": "T",
+   "type": "room",
+   "name": "LANCHERIA",
+   "number": "108",
+   "label": "108 - LANCHERIA",
+   "x": 99.55,
+   "y": 13.42,
+   "z": 0.0,
+   "category": "alimentacao",
+   "area_m2": 78.44
+  },
+  {
+   "id": "T-110",
+   "floor": "T",
+   "type": "room",
+   "name": "DEPÓSITO",
+   "number": "110",
+   "label": "110 - DEPÓSITO",
+   "x": 91.19,
+   "y": 15.36,
+   "z": 0.0,
+   "category": "servico",
+   "area_m2": 9.24
+  },
+  {
+   "id": "T-112",
+   "floor": "T",
+   "type": "room",
+   "name": "S. COORD. CUR. ENG. CIVIL",
+   "number": "112",
+   "label": "112 - S. COORD. CUR. ENG. CIVIL",
+   "x": 91.44,
+   "y": 4.04,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 27.2
+  },
+  {
+   "id": "T-113",
+   "floor": "T",
+   "type": "room",
+   "name": "S. COORD. CUR. ENG. MECÂNICA",
+   "number": "113",
+   "label": "113 - S. COORD. CUR. ENG. MECÂNICA",
+   "x": 87.14,
+   "y": 2.95,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 14.53
+  },
+  {
+   "id": "T-114",
+   "floor": "T",
+   "type": "room",
+   "name": "SANITÁRIO",
+   "number": "114",
+   "label": "114 - SANITÁRIO",
+   "x": 84.28,
+   "y": 3.12,
+   "z": 0.0,
+   "category": "sanitario",
+   "area_m2": 6.93
+  },
+  {
+   "id": "T-115",
+   "floor": "T",
+   "type": "room",
+   "name": "SANITÁRIO",
+   "number": "115",
+   "label": "115 - SANITÁRIO",
+   "x": 82.62,
+   "y": 3.12,
+   "z": 0.0,
+   "category": "sanitario",
+   "area_m2": 6.93
+  },
+  {
+   "id": "T-116",
+   "floor": "T",
+   "type": "room",
+   "name": "S. COORD. CUR. ENG. QUÍMICA",
+   "number": "116",
+   "label": "116 - S. COORD. CUR. ENG. QUÍMICA",
+   "x": 79.69,
+   "y": 2.95,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 14.7
+  },
+  {
+   "id": "T-119",
+   "floor": "T",
+   "type": "room",
+   "name": "SECR. COORD. DOS CURSOS ELETR. QUIM. MEC. E CIVIL",
+   "number": "119",
+   "label": "119 - SECR. COORD. DOS CURSOS ELETR. QUIM. MEC. E CIVIL",
+   "x": 72.25,
+   "y": 3.79,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 47.89
+  },
+  {
+   "id": "T-120",
+   "floor": "T",
+   "type": "room",
+   "name": "SECRETARIA CT",
+   "number": "120",
+   "label": "120 - SECRETARIA CT",
+   "x": 60.5,
+   "y": 2.7,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 23.4
+  },
+  {
+   "id": "T-121",
+   "floor": "T",
+   "type": "room",
+   "name": "DIRETOR",
+   "number": "121",
+   "label": "121 - DIRETOR",
+   "x": 67.38,
+   "y": 3.72,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 27.2
+  },
+  {
+   "id": "T-127",
+   "floor": "T",
+   "type": "room",
+   "name": "SALA DE REUNIÕES",
+   "number": "127",
+   "label": "127 - SALA DE REUNIÕES",
+   "x": 48.72,
+   "y": 3.3,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 20.62
+  },
+  {
+   "id": "T-127-C",
+   "floor": "T",
+   "type": "room",
+   "name": "SECRETARIA CT",
+   "number": "127-C",
+   "label": "127-C - SECRETARIA CT",
+   "x": 56.73,
+   "y": 2.7,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 29.23
+  },
+  {
+   "id": "T-127-D",
+   "floor": "T",
+   "type": "room",
+   "name": "VICE-DIRETOR",
+   "number": "127-D",
+   "label": "127-D - VICE-DIRETOR",
+   "x": 52.0,
+   "y": 2.7,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 12.77
+  },
+  {
+   "id": "T-128",
+   "floor": "T",
+   "type": "room",
+   "name": "DEPÓSITO",
+   "number": "128",
+   "label": "128 - DEPÓSITO",
+   "x": 40.5,
+   "y": 15.36,
+   "z": 0.0,
+   "category": "servico",
+   "area_m2": 9.23
+  },
+  {
+   "id": "T-129",
+   "floor": "T",
+   "type": "room",
+   "name": "SUBESTAÇÃO",
+   "number": "129",
+   "label": "129 - SUBESTAÇÃO",
+   "x": 36.58,
+   "y": 13.56,
+   "z": 0.0,
+   "category": "servico",
+   "area_m2": 22.0
+  },
+  {
+   "id": "T-131",
+   "floor": "T",
+   "type": "room",
+   "name": "XEROX",
+   "number": "131",
+   "label": "131 - XEROX",
+   "x": 37.18,
+   "y": 3.83,
+   "z": 0.0,
+   "category": "servico",
+   "area_m2": 12.87
+  },
+  {
+   "id": "T-132",
+   "floor": "T",
+   "type": "room",
+   "name": "SECRETARIA",
+   "number": "132",
+   "label": "132 - SECRETARIA",
+   "x": 31.82,
+   "y": 13.39,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 34.09
+  },
+  {
+   "id": "T-133",
+   "floor": "T",
+   "type": "room",
+   "name": "SANITÁRIO MASCULINO",
+   "number": "133",
+   "label": "133 - SANITÁRIO MASCULINO",
+   "x": 34.71,
+   "y": 1.78,
+   "z": 0.0,
+   "category": "sanitario",
+   "area_m2": 19.44
+  },
+  {
+   "id": "T-134",
+   "floor": "T",
+   "type": "room",
+   "name": "SANITÁRIO FEMININO",
+   "number": "134",
+   "label": "134 - SANITÁRIO FEMININO",
+   "x": 29.39,
+   "y": 5.34,
+   "z": 0.0,
+   "category": "sanitario",
+   "area_m2": 22.68
+  },
+  {
+   "id": "T-136",
+   "floor": "T",
+   "type": "room",
+   "name": "SALA PROF. DEPTº TRANSPORTE",
+   "number": "136",
+   "label": "136 - SALA PROF. DEPTº TRANSPORTE",
+   "x": 26.74,
+   "y": 14.02,
+   "z": 0.0,
+   "category": "sala_professores",
+   "area_m2": 27.66
+  },
+  {
+   "id": "T-137",
+   "floor": "T",
+   "type": "room",
+   "name": "SANITÁRIO",
+   "number": "137",
+   "label": "137 - SANITÁRIO",
+   "x": 27.02,
+   "y": 3.9,
+   "z": 0.0,
+   "category": "sanitario",
+   "area_m2": 6.51
+  },
+  {
+   "id": "T-138",
+   "floor": "T",
+   "type": "room",
+   "name": "GINÁSTICA LABORAL",
+   "number": "138",
+   "label": "138 - GINÁSTICA LABORAL",
+   "x": 24.09,
+   "y": 4.22,
+   "z": 0.0,
+   "category": "laboratorio",
+   "area_m2": 27.55
+  },
+  {
+   "id": "T-139",
+   "floor": "T",
+   "type": "room",
+   "name": "SALA DE BOLSISTAS",
+   "number": "139",
+   "label": "139 - SALA DE BOLSISTAS",
+   "x": 22.82,
+   "y": 14.13,
+   "z": 0.0,
+   "category": "sala_professores",
+   "area_m2": 13.38
+  },
+  {
+   "id": "T-140",
+   "floor": "T",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "number": "140",
+   "label": "140 - SALA DE AULA",
+   "x": 14.96,
+   "y": 13.63,
+   "z": 0.0,
+   "category": "sala_de_aula",
+   "area_m2": 64.08
+  },
+  {
+   "id": "T-141",
+   "floor": "T",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "number": "141",
+   "label": "141 - SALA DE AULA",
+   "x": 19.4,
+   "y": 3.72,
+   "z": 0.0,
+   "category": "sala_de_aula",
+   "area_m2": 34.8
+  },
+  {
+   "id": "T-143",
+   "floor": "T",
+   "type": "room",
+   "name": "AUDITÓRIO PÉRSIO REIS",
+   "number": "143",
+   "label": "143 - AUDITÓRIO PÉRSIO REIS",
+   "x": 4.06,
+   "y": 4.82,
+   "z": 0.0,
+   "category": "auditorio",
+   "area_m2": 130.46
+  },
+  {
+   "id": "T-APOIO-COZINHA",
+   "floor": "T",
+   "type": "room",
+   "name": "APOIO COZINHA",
+   "label": "APOIO COZINHA",
+   "x": 109.47,
+   "y": 15.36,
+   "z": 0.0,
+   "category": "alimentacao",
+   "area_m2": 6.6,
+   "note": "Sem nome na planta"
+  },
+  {
+   "id": "T-CONVIVENCIA",
+   "floor": "T",
+   "type": "room",
+   "name": "CONVIVÊNCIA",
+   "label": "CONVIVÊNCIA",
+   "x": 117.58,
+   "y": 12.01,
+   "z": 0.0,
+   "category": "convivencia",
+   "area_m2": 108.9
+  },
+  {
+   "id": "T-COPA",
+   "floor": "T",
+   "type": "room",
+   "name": "COPA",
+   "label": "COPA",
+   "x": 44.98,
+   "y": 3.3,
+   "z": 0.0,
+   "category": "alimentacao",
+   "area_m2": 21.23
+  },
+  {
+   "id": "T-COZINHA",
+   "floor": "T",
+   "type": "room",
+   "name": "COZINHA",
+   "label": "COZINHA",
+   "x": 108.51,
+   "y": 10.99,
+   "z": 0.0,
+   "category": "alimentacao",
+   "area_m2": 22.35
+  },
+  {
+   "id": "T-DACEP",
+   "floor": "T",
+   "type": "room",
+   "name": "DACEP/DAESA",
+   "label": "DACEP/DAESA",
+   "x": 116.84,
+   "y": 3.05,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 14.67
+  },
+  {
+   "id": "T-DACTEC-2",
+   "floor": "T",
+   "type": "room",
+   "name": "DACTEC",
+   "label": "DACTEC",
+   "x": 113.31,
+   "y": 4.96,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 12.78
+  },
+  {
+   "id": "T-PNE",
+   "floor": "T",
+   "type": "room",
+   "name": "SANITÁRIO PNE",
+   "label": "SANITÁRIO PNE",
+   "x": 32.31,
+   "y": 3.9,
+   "z": 0.0,
+   "category": "sanitario",
+   "area_m2": 2.7,
+   "accessible": true
+  },
+  {
+   "id": "T-SALA-1368",
+   "floor": "T",
+   "type": "room",
+   "name": "SALA",
+   "label": "SALA",
+   "x": 9.7,
+   "y": 13.63,
+   "z": 0.0,
+   "category": "outro",
+   "area_m2": 13.68,
+   "note": "Sem nome na planta; acesso pela sala 140"
+  },
+  {
+   "id": "T-SALA-AULA-33",
+   "floor": "T",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "label": "SALA DE AULA",
+   "x": 11.39,
+   "y": 3.72,
+   "z": 0.0,
+   "category": "sala_de_aula",
+   "area_m2": 33.63,
+   "note": "Acesso pela sala 141"
+  },
+  {
+   "id": "T-SALA-DO-SOM",
+   "floor": "T",
+   "type": "room",
+   "name": "SALA DO SOM",
+   "label": "SALA DO SOM",
+   "x": 7.3,
+   "y": 1.61,
+   "z": 0.0,
+   "category": "outro"
+  },
+  {
+   "id": "T-SALA-SI-805",
+   "floor": "T",
+   "type": "room",
+   "name": "SALA (SECRETARIA INTEGRADA)",
+   "label": "SALA (SECRETARIA INTEGRADA)",
+   "x": 106.61,
+   "y": 2.13,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 8.05
+  },
+  {
+   "id": "T-SALA-SI-833",
+   "floor": "T",
+   "type": "room",
+   "name": "SALA (SECRETARIA INTEGRADA)",
+   "label": "SALA (SECRETARIA INTEGRADA)",
+   "x": 106.57,
+   "y": 5.06,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 8.33
+  },
+  {
+   "id": "T-SAN-L1",
+   "floor": "T",
+   "type": "room",
+   "name": "SANITÁRIO",
+   "label": "SANITÁRIO",
+   "x": 120.51,
+   "y": 1.5,
+   "z": 0.0,
+   "category": "sanitario",
+   "area_m2": 2.68
+  },
+  {
+   "id": "T-SAN-L2",
+   "floor": "T",
+   "type": "room",
+   "name": "SANITÁRIO",
+   "label": "SANITÁRIO",
+   "x": 121.88,
+   "y": 1.5,
+   "z": 0.0,
+   "category": "sanitario",
+   "area_m2": 2.68
+  },
+  {
+   "id": "T-SANIT-DIR-1",
+   "floor": "T",
+   "type": "room",
+   "name": "SANITÁRIO",
+   "label": "SANITÁRIO",
+   "x": 63.01,
+   "y": 3.47,
+   "z": 0.0,
+   "category": "sanitario",
+   "area_m2": 2.15
+  },
+  {
+   "id": "T-SANIT-DIR-2",
+   "floor": "T",
+   "type": "room",
+   "name": "SANITÁRIO",
+   "label": "SANITÁRIO",
+   "x": 64.24,
+   "y": 3.51,
+   "z": 0.0,
+   "category": "sanitario",
+   "area_m2": 2.15
+  },
+  {
+   "id": "T-SANIT-SI",
+   "floor": "T",
+   "type": "room",
+   "name": "SANITÁRIO",
+   "label": "SANITÁRIO",
+   "x": 101.04,
+   "y": 1.43,
+   "z": 0.0,
+   "category": "sanitario"
+  },
+  {
+   "id": "T-SECRETARIA-805",
+   "floor": "T",
+   "type": "room",
+   "name": "SECRETARIA",
+   "label": "SECRETARIA",
+   "x": 95.32,
+   "y": 2.03,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 8.05
+  },
+  {
+   "id": "T-SECRETARIA-833",
+   "floor": "T",
+   "type": "room",
+   "name": "SECRETARIA",
+   "label": "SECRETARIA",
+   "x": 95.32,
+   "y": 5.13,
+   "z": 0.0,
+   "category": "administrativo",
+   "area_m2": 8.33
+  },
+  {
+   "id": "T-102-A",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CIRCULAÇÃO SANITÁRIOS",
+   "number": "102-A",
+   "label": "102-A - CIRCULAÇÃO SANITÁRIOS",
+   "x": 121.32,
+   "y": 3.9,
+   "z": 0.0,
+   "category": "circulacao",
+   "area_m2": 2.33
+  },
+  {
+   "id": "T-103",
+   "floor": "T",
+   "type": "corridor",
+   "name": "VESTÍBULO DACTEC",
+   "number": "103",
+   "label": "103 - VESTÍBULO DACTEC",
+   "x": 109.43,
+   "y": 6.01,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-111",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CIRCULAÇÃO (COORDENAÇÕES)",
+   "number": "111",
+   "label": "111 - CIRCULAÇÃO (COORDENAÇÕES)",
+   "x": 80.22,
+   "y": 5.98,
+   "z": 0.0,
+   "category": "circulacao",
+   "area_m2": 16.06
+  },
+  {
+   "id": "T-ANTESSALA-DIR",
+   "floor": "T",
+   "type": "corridor",
+   "name": "ANTESSALA DA DIREÇÃO",
+   "number": "124",
+   "label": "124 - ANTESSALA DA DIREÇÃO",
+   "x": 63.82,
+   "y": 5.66,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C01",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 19.16,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C02",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 19.72,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C03",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 22.54,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C04",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 25.72,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C05",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 27.23,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C06",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 31.26,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C07",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 32.28,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C08",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 33.3,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C09",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 34.01,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C10",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 37.82,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C11",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 40.29,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C12",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 41.06,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C13",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 42.19,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C14",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 43.18,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C15",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 46.28,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C16",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 49.46,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C17",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 58.88,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C18",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 65.97,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C19",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 73.87,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C20",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 80.22,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C21",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 88.76,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C22",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 92.46,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C23",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 96.52,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C24",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 97.75,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C25",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 107.42,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C26",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 108.87,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C27",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 111.8,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C28",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 116.49,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C29",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 117.09,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-C30",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 122.48,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-HALL",
+   "floor": "T",
+   "type": "corridor",
+   "name": "HALL",
+   "label": "HALL",
+   "x": 64.91,
+   "y": 13.25,
+   "z": 0.0,
+   "category": "circulacao",
+   "area_m2": 422.26
+  },
+  {
+   "id": "T-PASS-E1",
+   "floor": "T",
+   "type": "corridor",
+   "name": "CIRCULAÇÃO (ESCADA 1)",
+   "label": "CIRCULAÇÃO (ESCADA 1)",
+   "x": 40.29,
+   "y": 11.48,
+   "z": 0.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "T-P-127-C",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 58.35,
+   "y": 5.49,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-APOIO-COZINHA",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 108.97,
+   "y": 15.89,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-COPA",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 46.28,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-COZINHA",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 107.42,
+   "y": 10.23,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-COZINHA-2",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 106.68,
+   "y": 11.91,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-DACEP",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 116.49,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-DACTEC-2",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 111.44,
+   "y": 6.12,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-PNE",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 32.28,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-SALA-1368",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 10.72,
+   "y": 11.48,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-SALA-AULA-33",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 14.29,
+   "y": 6.12,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-SALA-SI-805",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 105.27,
+   "y": 3.55,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-SALA-SI-833",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 105.27,
+   "y": 6.54,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-SAN-L1",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 121.21,
+   "y": 2.49,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-SAN-L2",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 121.67,
+   "y": 2.49,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-SANIT-DIR-1",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 63.01,
+   "y": 4.43,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-SANIT-DIR-2",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 64.24,
+   "y": 4.43,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-SANIT-SI",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 102.45,
+   "y": 2.13,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-SECRETARIA-805",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 96.52,
+   "y": 3.55,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P-SECRETARIA-833",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 96.52,
+   "y": 6.54,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P102",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 102",
+   "number": "102",
+   "label": "PORTA 102",
+   "x": 98.39,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P102-A",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 102-A",
+   "number": "102-A",
+   "label": "PORTA 102-A",
+   "x": 122.2,
+   "y": 4.15,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P103",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 103",
+   "number": "103",
+   "label": "PORTA 103",
+   "x": 108.87,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P106",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 106",
+   "number": "106",
+   "label": "PORTA 106",
+   "x": 109.86,
+   "y": 5.13,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P107",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 107",
+   "number": "107",
+   "label": "PORTA 107",
+   "x": 97.75,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P108",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 108",
+   "number": "108",
+   "label": "PORTA 108",
+   "x": 96.52,
+   "y": 10.23,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P110",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 110",
+   "number": "110",
+   "label": "PORTA 110",
+   "x": 89.04,
+   "y": 14.83,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P111",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 111",
+   "number": "111",
+   "label": "PORTA 111",
+   "x": 80.22,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P112",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 112",
+   "number": "112",
+   "label": "PORTA 112",
+   "x": 88.94,
+   "y": 6.05,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P113",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 113",
+   "number": "113",
+   "label": "PORTA 113",
+   "x": 85.9,
+   "y": 5.06,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P114",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 114",
+   "number": "114",
+   "label": "PORTA 114",
+   "x": 84.46,
+   "y": 5.06,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P115",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 115",
+   "number": "115",
+   "label": "PORTA 115",
+   "x": 81.88,
+   "y": 5.06,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P116",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 116",
+   "number": "116",
+   "label": "PORTA 116",
+   "x": 78.46,
+   "y": 5.06,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P117",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 117",
+   "number": "117",
+   "label": "PORTA 117",
+   "x": 77.54,
+   "y": 5.06,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P119",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 119",
+   "number": "119",
+   "label": "PORTA 119",
+   "x": 73.87,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P120",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 120",
+   "number": "120",
+   "label": "PORTA 120",
+   "x": 58.88,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P121",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 121",
+   "number": "121",
+   "label": "PORTA 121",
+   "x": 65.23,
+   "y": 5.2,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P124",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 124",
+   "number": "124",
+   "label": "PORTA 124",
+   "x": 61.0,
+   "y": 5.49,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P127",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 127",
+   "number": "127",
+   "label": "PORTA 127",
+   "x": 49.46,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P127-C",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 127-C",
+   "number": "127-C",
+   "label": "PORTA 127-C",
+   "x": 50.41,
+   "y": 5.91,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P127-D",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 127-D",
+   "number": "127-D",
+   "label": "PORTA 127-D",
+   "x": 53.41,
+   "y": 4.11,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P128",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 128",
+   "number": "128",
+   "label": "PORTA 128",
+   "x": 39.65,
+   "y": 14.23,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P129",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 129",
+   "number": "129",
+   "label": "PORTA 129",
+   "x": 39.3,
+   "y": 11.84,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P131",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 131",
+   "number": "131",
+   "label": "PORTA 131",
+   "x": 37.82,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P132",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 132",
+   "number": "132",
+   "label": "PORTA 132",
+   "x": 34.01,
+   "y": 10.23,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P133",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 133",
+   "number": "133",
+   "label": "PORTA 133",
+   "x": 33.3,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P134",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 134",
+   "number": "134",
+   "label": "PORTA 134",
+   "x": 31.26,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P136",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 136",
+   "number": "136",
+   "label": "PORTA 136",
+   "x": 27.13,
+   "y": 10.23,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P137",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 137",
+   "number": "137",
+   "label": "PORTA 137",
+   "x": 27.23,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P138",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 138",
+   "number": "138",
+   "label": "PORTA 138",
+   "x": 25.72,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P139",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 139",
+   "number": "139",
+   "label": "PORTA 139",
+   "x": 22.54,
+   "y": 10.23,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P140",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 140",
+   "number": "140",
+   "label": "PORTA 140",
+   "x": 19.72,
+   "y": 10.23,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P141",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 141",
+   "number": "141",
+   "label": "PORTA 141",
+   "x": 19.16,
+   "y": 6.93,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P142",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 142",
+   "number": "142",
+   "label": "PORTA 142",
+   "x": 14.18,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-P143",
+   "floor": "T",
+   "type": "door",
+   "name": "PORTA 143",
+   "number": "143",
+   "label": "PORTA 143",
+   "x": 8.54,
+   "y": 8.57,
+   "z": 0.0,
+   "category": "porta"
+  },
+  {
+   "id": "T-E1",
+   "floor": "T",
+   "type": "stairs",
+   "name": "ESCADA 1",
+   "label": "ESCADA 1",
+   "x": 42.19,
+   "y": 10.78,
+   "z": 0.0,
+   "category": "escada"
+  },
+  {
+   "id": "T-E2",
+   "floor": "T",
+   "type": "stairs",
+   "name": "ESCADA 2",
+   "label": "ESCADA 2",
+   "x": 92.46,
+   "y": 10.85,
+   "z": 0.0,
+   "category": "escada"
+  },
+  {
+   "id": "T-ENTRADA-LESTE",
+   "floor": "T",
+   "type": "exit",
+   "name": "ENTRADA LESTE (CONVIVÊNCIA)",
+   "label": "ENTRADA LESTE (CONVIVÊNCIA)",
+   "x": 122.98,
+   "y": 8.66,
+   "z": 0.0,
+   "category": "saida"
+  },
+  {
+   "id": "T-ENTRADA-NORTE",
+   "floor": "T",
+   "type": "exit",
+   "name": "ENTRADA NORTE",
+   "number": "130",
+   "label": "130 - ENTRADA NORTE",
+   "x": 41.06,
+   "y": 0.72,
+   "z": 0.0,
+   "category": "saida"
+  },
+  {
+   "id": "T-ENTRADA-SUL",
+   "floor": "T",
+   "type": "exit",
+   "name": "ENTRADA SUL (HALL / RAMPAS)",
+   "label": "ENTRADA SUL (HALL / RAMPAS)",
+   "x": 53.9,
+   "y": 16.49,
+   "z": 0.0,
+   "category": "saida"
+  }
+ ],
+ "edges": [
+  {
+   "from": "T-102-A",
+   "to": "T-P-SAN-L1",
+   "weight": 1.41,
+   "type": "door"
+  },
+  {
+   "from": "T-102-A",
+   "to": "T-P-SAN-L2",
+   "weight": 1.45,
+   "type": "door"
+  },
+  {
+   "from": "T-102-A",
+   "to": "T-P102-A",
+   "weight": 0.91,
+   "type": "door"
+  },
+  {
+   "from": "T-103",
+   "to": "T-P-DACTEC-2",
+   "weight": 2.01,
+   "type": "door"
+  },
+  {
+   "from": "T-103",
+   "to": "T-P103",
+   "weight": 1.08,
+   "type": "door"
+  },
+  {
+   "from": "T-103",
+   "to": "T-P106",
+   "weight": 0.98,
+   "type": "door"
+  },
+  {
+   "from": "T-106",
+   "to": "T-P106",
+   "weight": 3.53,
+   "type": "door"
+  },
+  {
+   "from": "T-107",
+   "to": "T-P-SALA-SI-805",
+   "weight": 4.76,
+   "type": "door"
+  },
+  {
+   "from": "T-107",
+   "to": "T-P-SALA-SI-833",
+   "weight": 4.9,
+   "type": "door"
+  },
+  {
+   "from": "T-107",
+   "to": "T-P-SANIT-SI",
+   "weight": 3.22,
+   "type": "door"
+  },
+  {
+   "from": "T-107",
+   "to": "T-P-SECRETARIA-805",
+   "weight": 4.35,
+   "type": "door"
+  },
+  {
+   "from": "T-107",
+   "to": "T-P-SECRETARIA-833",
+   "weight": 4.5,
+   "type": "door"
+  },
+  {
+   "from": "T-107",
+   "to": "T-P107",
+   "weight": 3.61,
+   "type": "door"
+  },
+  {
+   "from": "T-108",
+   "to": "T-P-COZINHA-2",
+   "weight": 7.29,
+   "type": "door"
+  },
+  {
+   "from": "T-108",
+   "to": "T-P108",
+   "weight": 4.4,
+   "type": "door"
+  },
+  {
+   "from": "T-110",
+   "to": "T-P110",
+   "weight": 2.21,
+   "type": "door"
+  },
+  {
+   "from": "T-111",
+   "to": "T-P111",
+   "weight": 0.95,
+   "type": "door"
+  },
+  {
+   "from": "T-111",
+   "to": "T-P112",
+   "weight": 8.72,
+   "type": "door"
+  },
+  {
+   "from": "T-111",
+   "to": "T-P113",
+   "weight": 5.75,
+   "type": "door"
+  },
+  {
+   "from": "T-111",
+   "to": "T-P114",
+   "weight": 4.34,
+   "type": "door"
+  },
+  {
+   "from": "T-111",
+   "to": "T-P115",
+   "weight": 1.9,
+   "type": "door"
+  },
+  {
+   "from": "T-111",
+   "to": "T-P116",
+   "weight": 1.99,
+   "type": "door"
+  },
+  {
+   "from": "T-111",
+   "to": "T-P117",
+   "weight": 2.83,
+   "type": "door"
+  },
+  {
+   "from": "T-112",
+   "to": "T-P112",
+   "weight": 3.21,
+   "type": "door"
+  },
+  {
+   "from": "T-113",
+   "to": "T-P113",
+   "weight": 2.45,
+   "type": "door"
+  },
+  {
+   "from": "T-114",
+   "to": "T-P114",
+   "weight": 1.95,
+   "type": "door"
+  },
+  {
+   "from": "T-115",
+   "to": "T-P115",
+   "weight": 2.08,
+   "type": "door"
+  },
+  {
+   "from": "T-116",
+   "to": "T-P116",
+   "weight": 2.44,
+   "type": "door"
+  },
+  {
+   "from": "T-119",
+   "to": "T-P117",
+   "weight": 5.44,
+   "type": "door"
+  },
+  {
+   "from": "T-119",
+   "to": "T-P119",
+   "weight": 3.53,
+   "type": "door"
+  },
+  {
+   "from": "T-120",
+   "to": "T-P-127-C",
+   "weight": 3.52,
+   "type": "door"
+  },
+  {
+   "from": "T-120",
+   "to": "T-P120",
+   "weight": 4.53,
+   "type": "door"
+  },
+  {
+   "from": "T-120",
+   "to": "T-P124",
+   "weight": 2.83,
+   "type": "door"
+  },
+  {
+   "from": "T-121",
+   "to": "T-P121",
+   "weight": 2.61,
+   "type": "door"
+  },
+  {
+   "from": "T-127",
+   "to": "T-P127",
+   "weight": 3.7,
+   "type": "door"
+  },
+  {
+   "from": "T-127",
+   "to": "T-P127-C",
+   "weight": 3.11,
+   "type": "door"
+  },
+  {
+   "from": "T-127-C",
+   "to": "T-P-127-C",
+   "weight": 3.23,
+   "type": "door"
+  },
+  {
+   "from": "T-127-C",
+   "to": "T-P127-C",
+   "weight": 7.09,
+   "type": "door"
+  },
+  {
+   "from": "T-127-C",
+   "to": "T-P127-D",
+   "weight": 3.61,
+   "type": "door"
+  },
+  {
+   "from": "T-127-D",
+   "to": "T-P127-D",
+   "weight": 1.99,
+   "type": "door"
+  },
+  {
+   "from": "T-128",
+   "to": "T-P128",
+   "weight": 1.41,
+   "type": "door"
+  },
+  {
+   "from": "T-129",
+   "to": "T-P129",
+   "weight": 3.22,
+   "type": "door"
+  },
+  {
+   "from": "T-131",
+   "to": "T-P131",
+   "weight": 3.17,
+   "type": "door"
+  },
+  {
+   "from": "T-132",
+   "to": "T-P132",
+   "weight": 3.84,
+   "type": "door"
+  },
+  {
+   "from": "T-133",
+   "to": "T-P133",
+   "weight": 5.34,
+   "type": "door"
+  },
+  {
+   "from": "T-134",
+   "to": "T-P134",
+   "weight": 2.45,
+   "type": "door"
+  },
+  {
+   "from": "T-136",
+   "to": "T-P136",
+   "weight": 3.81,
+   "type": "door"
+  },
+  {
+   "from": "T-137",
+   "to": "T-P137",
+   "weight": 3.04,
+   "type": "door"
+  },
+  {
+   "from": "T-138",
+   "to": "T-P138",
+   "weight": 3.16,
+   "type": "door"
+  },
+  {
+   "from": "T-139",
+   "to": "T-P139",
+   "weight": 3.91,
+   "type": "door"
+  },
+  {
+   "from": "T-140",
+   "to": "T-P-SALA-1368",
+   "weight": 4.75,
+   "type": "door"
+  },
+  {
+   "from": "T-140",
+   "to": "T-P140",
+   "weight": 5.85,
+   "type": "door"
+  },
+  {
+   "from": "T-141",
+   "to": "T-P-SALA-AULA-33",
+   "weight": 5.65,
+   "type": "door"
+  },
+  {
+   "from": "T-141",
+   "to": "T-P141",
+   "weight": 3.22,
+   "type": "door"
+  },
+  {
+   "from": "T-143",
+   "to": "T-P143",
+   "weight": 5.84,
+   "type": "door"
+  },
+  {
+   "from": "T-143",
+   "to": "T-SALA-DO-SOM",
+   "weight": 4.56,
+   "type": "open"
+  },
+  {
+   "from": "T-ANTESSALA-DIR",
+   "to": "T-P-SANIT-DIR-1",
+   "weight": 1.47,
+   "type": "door"
+  },
+  {
+   "from": "T-ANTESSALA-DIR",
+   "to": "T-P-SANIT-DIR-2",
+   "weight": 1.3,
+   "type": "door"
+  },
+  {
+   "from": "T-ANTESSALA-DIR",
+   "to": "T-P121",
+   "weight": 1.48,
+   "type": "door"
+  },
+  {
+   "from": "T-ANTESSALA-DIR",
+   "to": "T-P124",
+   "weight": 2.83,
+   "type": "door"
+  },
+  {
+   "from": "T-APOIO-COZINHA",
+   "to": "T-P-APOIO-COZINHA",
+   "weight": 0.73,
+   "type": "door"
+  },
+  {
+   "from": "T-C01",
+   "to": "T-C02",
+   "weight": 0.56,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C01",
+   "to": "T-P141",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C01",
+   "to": "T-P142",
+   "weight": 4.98,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C02",
+   "to": "T-C03",
+   "weight": 2.82,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C02",
+   "to": "T-P140",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "T-C03",
+   "to": "T-C04",
+   "weight": 3.18,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C03",
+   "to": "T-P139",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "T-C04",
+   "to": "T-C05",
+   "weight": 1.51,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C04",
+   "to": "T-P138",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C05",
+   "to": "T-P136",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "T-C05",
+   "to": "T-P137",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C06",
+   "to": "T-C05",
+   "weight": 4.03,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C06",
+   "to": "T-C07",
+   "weight": 1.02,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C06",
+   "to": "T-P134",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C07",
+   "to": "T-C08",
+   "weight": 1.02,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C07",
+   "to": "T-P-PNE",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C08",
+   "to": "T-C09",
+   "weight": 0.71,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C08",
+   "to": "T-P133",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C09",
+   "to": "T-C10",
+   "weight": 3.81,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C09",
+   "to": "T-P132",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "T-C10",
+   "to": "T-C11",
+   "weight": 2.47,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C10",
+   "to": "T-P131",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C11",
+   "to": "T-C12",
+   "weight": 0.77,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C11",
+   "to": "T-PASS-E1",
+   "weight": 2.91,
+   "type": "open"
+  },
+  {
+   "from": "T-C12",
+   "to": "T-C13",
+   "weight": 1.13,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C12",
+   "to": "T-ENTRADA-NORTE",
+   "weight": 7.85,
+   "type": "open"
+  },
+  {
+   "from": "T-C13",
+   "to": "T-C14",
+   "weight": 0.99,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C13",
+   "to": "T-E1",
+   "weight": 2.21,
+   "type": "open"
+  },
+  {
+   "from": "T-C14",
+   "to": "T-C15",
+   "weight": 3.1,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C14",
+   "to": "T-C16",
+   "weight": 6.28,
+   "type": "open"
+  },
+  {
+   "from": "T-C14",
+   "to": "T-C17",
+   "weight": 15.7,
+   "type": "open"
+  },
+  {
+   "from": "T-C14",
+   "to": "T-C18",
+   "weight": 22.79,
+   "type": "open"
+  },
+  {
+   "from": "T-C14",
+   "to": "T-C19",
+   "weight": 30.69,
+   "type": "open"
+  },
+  {
+   "from": "T-C14",
+   "to": "T-C20",
+   "weight": 37.04,
+   "type": "open"
+  },
+  {
+   "from": "T-C14",
+   "to": "T-C21",
+   "weight": 45.58,
+   "type": "open"
+  },
+  {
+   "from": "T-C14",
+   "to": "T-ENTRADA-SUL",
+   "weight": 13.33,
+   "type": "open"
+  },
+  {
+   "from": "T-C14",
+   "to": "T-HALL",
+   "weight": 22.23,
+   "type": "open"
+  },
+  {
+   "from": "T-C14",
+   "to": "T-P110",
+   "weight": 46.29,
+   "type": "open"
+  },
+  {
+   "from": "T-C15",
+   "to": "T-C16",
+   "weight": 3.18,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C15",
+   "to": "T-C17",
+   "weight": 12.6,
+   "type": "open"
+  },
+  {
+   "from": "T-C15",
+   "to": "T-C18",
+   "weight": 19.69,
+   "type": "open"
+  },
+  {
+   "from": "T-C15",
+   "to": "T-C19",
+   "weight": 27.59,
+   "type": "open"
+  },
+  {
+   "from": "T-C15",
+   "to": "T-C20",
+   "weight": 33.94,
+   "type": "open"
+  },
+  {
+   "from": "T-C15",
+   "to": "T-C21",
+   "weight": 42.48,
+   "type": "open"
+  },
+  {
+   "from": "T-C15",
+   "to": "T-ENTRADA-SUL",
+   "weight": 10.99,
+   "type": "open"
+  },
+  {
+   "from": "T-C15",
+   "to": "T-HALL",
+   "weight": 19.21,
+   "type": "open"
+  },
+  {
+   "from": "T-C15",
+   "to": "T-P-COPA",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C15",
+   "to": "T-P110",
+   "weight": 43.22,
+   "type": "open"
+  },
+  {
+   "from": "T-C16",
+   "to": "T-C17",
+   "weight": 9.42,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C16",
+   "to": "T-C18",
+   "weight": 16.51,
+   "type": "open"
+  },
+  {
+   "from": "T-C16",
+   "to": "T-C19",
+   "weight": 24.41,
+   "type": "open"
+  },
+  {
+   "from": "T-C16",
+   "to": "T-C20",
+   "weight": 30.76,
+   "type": "open"
+  },
+  {
+   "from": "T-C16",
+   "to": "T-C21",
+   "weight": 39.3,
+   "type": "open"
+  },
+  {
+   "from": "T-C16",
+   "to": "T-ENTRADA-SUL",
+   "weight": 9.08,
+   "type": "open"
+  },
+  {
+   "from": "T-C16",
+   "to": "T-HALL",
+   "weight": 16.14,
+   "type": "open"
+  },
+  {
+   "from": "T-C16",
+   "to": "T-P110",
+   "weight": 40.07,
+   "type": "open"
+  },
+  {
+   "from": "T-C16",
+   "to": "T-P127",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C17",
+   "to": "T-C18",
+   "weight": 7.09,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C17",
+   "to": "T-C19",
+   "weight": 14.99,
+   "type": "open"
+  },
+  {
+   "from": "T-C17",
+   "to": "T-C20",
+   "weight": 21.34,
+   "type": "open"
+  },
+  {
+   "from": "T-C17",
+   "to": "T-C21",
+   "weight": 29.88,
+   "type": "open"
+  },
+  {
+   "from": "T-C17",
+   "to": "T-ENTRADA-SUL",
+   "weight": 9.36,
+   "type": "open"
+  },
+  {
+   "from": "T-C17",
+   "to": "T-HALL",
+   "weight": 7.63,
+   "type": "open"
+  },
+  {
+   "from": "T-C17",
+   "to": "T-P110",
+   "weight": 30.8,
+   "type": "open"
+  },
+  {
+   "from": "T-C17",
+   "to": "T-P120",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C18",
+   "to": "T-C19",
+   "weight": 7.9,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C18",
+   "to": "T-C20",
+   "weight": 14.25,
+   "type": "open"
+  },
+  {
+   "from": "T-C18",
+   "to": "T-C21",
+   "weight": 22.79,
+   "type": "open"
+  },
+  {
+   "from": "T-C18",
+   "to": "T-ENTRADA-SUL",
+   "weight": 14.44,
+   "type": "open"
+  },
+  {
+   "from": "T-C18",
+   "to": "T-HALL",
+   "weight": 4.8,
+   "type": "open"
+  },
+  {
+   "from": "T-C18",
+   "to": "T-P110",
+   "weight": 23.9,
+   "type": "open"
+  },
+  {
+   "from": "T-C19",
+   "to": "T-C20",
+   "weight": 6.35,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C19",
+   "to": "T-C21",
+   "weight": 14.89,
+   "type": "open"
+  },
+  {
+   "from": "T-C19",
+   "to": "T-ENTRADA-SUL",
+   "weight": 21.48,
+   "type": "open"
+  },
+  {
+   "from": "T-C19",
+   "to": "T-HALL",
+   "weight": 10.11,
+   "type": "open"
+  },
+  {
+   "from": "T-C19",
+   "to": "T-P110",
+   "weight": 16.41,
+   "type": "open"
+  },
+  {
+   "from": "T-C19",
+   "to": "T-P119",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C20",
+   "to": "T-C21",
+   "weight": 8.54,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C20",
+   "to": "T-ENTRADA-SUL",
+   "weight": 27.49,
+   "type": "open"
+  },
+  {
+   "from": "T-C20",
+   "to": "T-HALL",
+   "weight": 16.01,
+   "type": "open"
+  },
+  {
+   "from": "T-C20",
+   "to": "T-P110",
+   "weight": 10.82,
+   "type": "open"
+  },
+  {
+   "from": "T-C20",
+   "to": "T-P111",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C21",
+   "to": "T-C22",
+   "weight": 3.7,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C21",
+   "to": "T-ENTRADA-SUL",
+   "weight": 35.75,
+   "type": "open"
+  },
+  {
+   "from": "T-C21",
+   "to": "T-HALL",
+   "weight": 24.3,
+   "type": "open"
+  },
+  {
+   "from": "T-C21",
+   "to": "T-P110",
+   "weight": 6.27,
+   "type": "open"
+  },
+  {
+   "from": "T-C22",
+   "to": "T-C23",
+   "weight": 4.06,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C22",
+   "to": "T-E2",
+   "weight": 2.28,
+   "type": "open"
+  },
+  {
+   "from": "T-C23",
+   "to": "T-C24",
+   "weight": 1.23,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C23",
+   "to": "T-P108",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "T-C24",
+   "to": "T-P102",
+   "weight": 0.64,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C24",
+   "to": "T-P107",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C25",
+   "to": "T-C26",
+   "weight": 1.45,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C25",
+   "to": "T-P-COZINHA",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "T-C25",
+   "to": "T-P102",
+   "weight": 9.03,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C26",
+   "to": "T-C27",
+   "weight": 2.93,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C26",
+   "to": "T-P103",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C27",
+   "to": "T-C28",
+   "weight": 4.69,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C27",
+   "to": "T-C29",
+   "weight": 5.29,
+   "type": "open"
+  },
+  {
+   "from": "T-C27",
+   "to": "T-CONVIVENCIA",
+   "weight": 6.73,
+   "type": "open"
+  },
+  {
+   "from": "T-C27",
+   "to": "T-ENTRADA-LESTE",
+   "weight": 11.18,
+   "type": "open"
+  },
+  {
+   "from": "T-C28",
+   "to": "T-C29",
+   "weight": 0.6,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C28",
+   "to": "T-CONVIVENCIA",
+   "weight": 3.61,
+   "type": "open"
+  },
+  {
+   "from": "T-C28",
+   "to": "T-ENTRADA-LESTE",
+   "weight": 6.49,
+   "type": "open"
+  },
+  {
+   "from": "T-C28",
+   "to": "T-P-DACEP",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "T-C29",
+   "to": "T-C30",
+   "weight": 5.39,
+   "type": "corridor"
+  },
+  {
+   "from": "T-C29",
+   "to": "T-CONVIVENCIA",
+   "weight": 3.47,
+   "type": "open"
+  },
+  {
+   "from": "T-C29",
+   "to": "T-ENTRADA-LESTE",
+   "weight": 5.89,
+   "type": "open"
+  },
+  {
+   "from": "T-C30",
+   "to": "T-P102-A",
+   "weight": 4.43,
+   "type": "door"
+  },
+  {
+   "from": "T-CONVIVENCIA",
+   "to": "T-ENTRADA-LESTE",
+   "weight": 6.35,
+   "type": "open"
+  },
+  {
+   "from": "T-COPA",
+   "to": "T-P-COPA",
+   "weight": 3.86,
+   "type": "door"
+  },
+  {
+   "from": "T-COZINHA",
+   "to": "T-P-APOIO-COZINHA",
+   "weight": 4.92,
+   "type": "door"
+  },
+  {
+   "from": "T-COZINHA",
+   "to": "T-P-COZINHA",
+   "weight": 1.33,
+   "type": "door"
+  },
+  {
+   "from": "T-COZINHA",
+   "to": "T-P-COZINHA-2",
+   "weight": 2.05,
+   "type": "door"
+  },
+  {
+   "from": "T-DACEP",
+   "to": "T-P-DACEP",
+   "weight": 3.9,
+   "type": "door"
+  },
+  {
+   "from": "T-DACTEC-2",
+   "to": "T-P-DACTEC-2",
+   "weight": 2.2,
+   "type": "door"
+  },
+  {
+   "from": "T-ENTRADA-SUL",
+   "to": "T-HALL",
+   "weight": 11.48,
+   "type": "open"
+  },
+  {
+   "from": "T-ENTRADA-SUL",
+   "to": "T-P110",
+   "weight": 35.18,
+   "type": "open"
+  },
+  {
+   "from": "T-HALL",
+   "to": "T-P110",
+   "weight": 24.18,
+   "type": "door"
+  },
+  {
+   "from": "T-P-PNE",
+   "to": "T-PNE",
+   "weight": 3.03,
+   "type": "door"
+  },
+  {
+   "from": "T-P-SALA-1368",
+   "to": "T-SALA-1368",
+   "weight": 2.38,
+   "type": "door"
+  },
+  {
+   "from": "T-P-SALA-AULA-33",
+   "to": "T-SALA-AULA-33",
+   "weight": 3.76,
+   "type": "door"
+  },
+  {
+   "from": "T-P-SALA-SI-805",
+   "to": "T-SALA-SI-805",
+   "weight": 1.95,
+   "type": "door"
+  },
+  {
+   "from": "T-P-SALA-SI-833",
+   "to": "T-SALA-SI-833",
+   "weight": 1.97,
+   "type": "door"
+  },
+  {
+   "from": "T-P-SAN-L1",
+   "to": "T-SAN-L1",
+   "weight": 1.21,
+   "type": "door"
+  },
+  {
+   "from": "T-P-SAN-L2",
+   "to": "T-SAN-L2",
+   "weight": 1.01,
+   "type": "door"
+  },
+  {
+   "from": "T-P-SANIT-DIR-1",
+   "to": "T-SANIT-DIR-1",
+   "weight": 0.96,
+   "type": "door"
+  },
+  {
+   "from": "T-P-SANIT-DIR-2",
+   "to": "T-SANIT-DIR-2",
+   "weight": 0.92,
+   "type": "door"
+  },
+  {
+   "from": "T-P-SANIT-SI",
+   "to": "T-SANIT-SI",
+   "weight": 1.57,
+   "type": "door"
+  },
+  {
+   "from": "T-P-SECRETARIA-805",
+   "to": "T-SECRETARIA-805",
+   "weight": 1.94,
+   "type": "door"
+  },
+  {
+   "from": "T-P-SECRETARIA-833",
+   "to": "T-SECRETARIA-833",
+   "weight": 1.85,
+   "type": "door"
+  },
+  {
+   "from": "T-P128",
+   "to": "T-PASS-E1",
+   "weight": 2.82,
+   "type": "door"
+  },
+  {
+   "from": "T-P129",
+   "to": "T-PASS-E1",
+   "weight": 1.05,
+   "type": "door"
+  },
+  {
+   "from": "T-P142",
+   "to": "T-P143",
+   "weight": 5.64,
+   "type": "corridor"
+  },
+  {
+   "from": "T-SALA-SI-805",
+   "to": "T-SALA-SI-833",
+   "weight": 2.93,
+   "type": "open"
+  }
+ ],
+ "connections": [
+  {
+   "from": "P2-E1",
+   "to": "T-E1",
+   "weight": 10.8,
+   "type": "stairs",
+   "stairs": true,
+   "steps": 28
+  },
+  {
+   "from": "P2-E2",
+   "to": "T-E2",
+   "weight": 10.8,
+   "type": "stairs",
+   "stairs": true,
+   "steps": 28
+  }
+ ]
+}

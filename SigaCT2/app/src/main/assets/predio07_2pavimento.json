@@ -1,0 +1,3019 @@
+{
+ "schema": "ufsm-ct-predio07-grafo/1.0",
+ "building": {
+  "name": "Prédio 07 - Centro de Tecnologia (CT) - Bloco A",
+  "institution": "UFSM",
+  "address": "Av. Roraima nº 1000, Santa Maria/RS",
+  "source": "Levantamento cadastral CT Bloco A - Prédio 07 (DEZ/2021), plantas 1:100"
+ },
+ "units": {
+  "x": "m",
+  "y": "m",
+  "z": "m",
+  "weight": "m"
+ },
+ "coordinates": {
+  "origin": "canto noroeste do prédio (fachada oeste x fachada norte)",
+  "x": "para leste, ao longo do prédio",
+  "y": "para sul",
+  "z": "cota do piso (térreo = 0,00)"
+ },
+ "directed": false,
+ "weight": "distância a pé em metros (corredores/portas: reta entre os pontos; escadas: comprimento dos lances + patamar)",
+ "floors": [
+  {
+   "id": "P2",
+   "name": "2º Pavimento",
+   "z": 5.0
+  },
+  {
+   "id": "P2-MEZ1",
+   "name": "2º Pav. - 1º Mezanino (GAP)",
+   "z": 6.0,
+   "parent": "P2"
+  },
+  {
+   "id": "P2-MEZ2",
+   "name": "2º Pav. - 2º Mezanino (GAP)",
+   "z": 7.0,
+   "parent": "P2"
+  }
+ ],
+ "index": {
+  "201": "P2-201",
+  "202": "P2-202",
+  "203": "P2-203",
+  "204": "P2-204",
+  "204-A": "P2-204-A",
+  "204-B": "P2-204-B",
+  "205": "P2-205",
+  "206": "P2-206",
+  "206-A": "P2-206-A",
+  "209": "P2-209",
+  "210": "P2-210",
+  "212": "P2-212",
+  "213": "P2-213",
+  "213-C": "P2-210",
+  "214": "P2-214",
+  "215": "P2-215",
+  "216": "P2-216",
+  "217": "P2-217",
+  "218": "P2-218",
+  "219": "P2-219",
+  "220": "P2-222",
+  "221": "P2-221",
+  "222": "P2-222",
+  "224": "P2-224",
+  "228": "P2-228",
+  "229": "P2-229",
+  "229-A": "P2-229-A",
+  "230": "P2-230",
+  "232": "P2-232",
+  "234": "P2-234",
+  "234-A": "P2-234-A",
+  "234-B": "P2-234-B",
+  "234-C": "P2-234-C",
+  "235": "P2-235",
+  "236": "P2-236",
+  "237": "P2-237",
+  "238": "P2-238",
+  "238-A": "P2-238-A",
+  "238-B": "P2-238-B",
+  "238-C": "P2-238-C",
+  "239": "P2-239"
+ },
+ "nodes": [
+  {
+   "id": "P2-201",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA MONITOR",
+   "number": "201",
+   "label": "201 - SALA MONITOR",
+   "x": 118.99,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "sala_professores",
+   "area_m2": 20.53
+  },
+  {
+   "id": "P2-203",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "number": "203",
+   "label": "203 - SALA DE AULA",
+   "x": 115.82,
+   "y": 13.93,
+   "z": 5.0,
+   "category": "sala_de_aula",
+   "area_m2": 93.95
+  },
+  {
+   "id": "P2-204",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE ESPERA",
+   "number": "204",
+   "label": "204 - SALA DE ESPERA",
+   "x": 101.56,
+   "y": 5.19,
+   "z": 5.0,
+   "category": "administrativo",
+   "area_m2": 14.6
+  },
+  {
+   "id": "P2-204-A",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE PROF.",
+   "number": "204-A",
+   "label": "204-A - SALA DE PROF.",
+   "x": 101.35,
+   "y": 2.19,
+   "z": 5.0,
+   "category": "sala_professores",
+   "area_m2": 23.12
+  },
+  {
+   "id": "P2-204-B",
+   "floor": "P2",
+   "type": "room",
+   "name": "COPA",
+   "number": "204-B",
+   "label": "204-B - COPA",
+   "x": 106.12,
+   "y": 5.72,
+   "z": 5.0,
+   "category": "alimentacao",
+   "area_m2": 5.66
+  },
+  {
+   "id": "P2-205",
+   "floor": "P2",
+   "type": "room",
+   "name": "DEPT. DE EXPRESSÃO GRÁFICA - SECRETARIA",
+   "number": "205",
+   "label": "205 - DEPT. DE EXPRESSÃO GRÁFICA - SECRETARIA",
+   "x": 96.2,
+   "y": 3.56,
+   "z": 5.0,
+   "category": "administrativo",
+   "area_m2": 30.48
+  },
+  {
+   "id": "P2-206",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "number": "206",
+   "label": "206 - SALA DE AULA",
+   "x": 97.37,
+   "y": 13.93,
+   "z": 5.0,
+   "category": "sala_de_aula",
+   "area_m2": 45.82
+  },
+  {
+   "id": "P2-206-A",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "number": "206-A",
+   "label": "206-A - SALA DE AULA",
+   "x": 104.63,
+   "y": 13.93,
+   "z": 5.0,
+   "category": "sala_de_aula",
+   "area_m2": 47.71
+  },
+  {
+   "id": "P2-209",
+   "floor": "P2",
+   "type": "room",
+   "name": "SANITÁRIO",
+   "number": "209",
+   "label": "209 - SANITÁRIO",
+   "x": 89.61,
+   "y": 4.23,
+   "z": 5.0,
+   "category": "sanitario",
+   "area_m2": 12.28
+  },
+  {
+   "id": "P2-210",
+   "floor": "P2",
+   "type": "room",
+   "name": "REDES DE COOPERAÇÃO",
+   "number": "210",
+   "label": "210 - REDES DE COOPERAÇÃO",
+   "x": 87.77,
+   "y": 2.22,
+   "z": 5.0,
+   "category": "administrativo",
+   "area_m2": 14.1
+  },
+  {
+   "id": "P2-212",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "number": "212",
+   "label": "212 - SALA DE AULA",
+   "x": 87.42,
+   "y": 13.93,
+   "z": 5.0,
+   "category": "sala_de_aula",
+   "area_m2": 22.49
+  },
+  {
+   "id": "P2-213",
+   "floor": "P2",
+   "type": "room",
+   "name": "RECEPÇÃO DO GAP",
+   "number": "213",
+   "label": "213 - RECEPÇÃO DO GAP",
+   "x": 85.05,
+   "y": 4.9,
+   "z": 5.0,
+   "category": "administrativo",
+   "area_m2": 11.1
+  },
+  {
+   "id": "P2-214",
+   "floor": "P2",
+   "type": "room",
+   "name": "LAB. SISTEMA DE COMPUTAÇÃO",
+   "number": "214",
+   "label": "214 - LAB. SISTEMA DE COMPUTAÇÃO",
+   "x": 83.4,
+   "y": 13.93,
+   "z": 5.0,
+   "category": "laboratorio",
+   "area_m2": 22.42
+  },
+  {
+   "id": "P2-215",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE AULA INFORMATIZADA",
+   "number": "215",
+   "label": "215 - SALA DE AULA INFORMATIZADA",
+   "x": 75.14,
+   "y": 3.56,
+   "z": 5.0,
+   "category": "sala_de_aula",
+   "area_m2": 53.62
+  },
+  {
+   "id": "P2-217",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "number": "217",
+   "label": "217 - SALA DE AULA",
+   "x": 69.74,
+   "y": 3.56,
+   "z": 5.0,
+   "category": "sala_de_aula",
+   "area_m2": 15.37
+  },
+  {
+   "id": "P2-218",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "number": "218",
+   "label": "218 - SALA DE AULA",
+   "x": 63.29,
+   "y": 3.56,
+   "z": 5.0,
+   "category": "sala_de_aula",
+   "area_m2": 70.02
+  },
+  {
+   "id": "P2-219",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "number": "219",
+   "label": "219 - SALA DE AULA",
+   "x": 67.49,
+   "y": 13.93,
+   "z": 5.0,
+   "category": "sala_de_aula",
+   "area_m2": 61.42
+  },
+  {
+   "id": "P2-221",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "number": "221",
+   "label": "221 - SALA DE AULA",
+   "x": 57.79,
+   "y": 13.93,
+   "z": 5.0,
+   "category": "sala_de_aula",
+   "area_m2": 61.42
+  },
+  {
+   "id": "P2-222",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "number": "222",
+   "label": "222 - SALA DE AULA",
+   "x": 51.68,
+   "y": 3.56,
+   "z": 5.0,
+   "category": "sala_de_aula",
+   "area_m2": 77.02
+  },
+  {
+   "id": "P2-224",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "number": "224",
+   "label": "224 - SALA DE AULA",
+   "x": 48.12,
+   "y": 13.93,
+   "z": 5.0,
+   "category": "sala_de_aula",
+   "area_m2": 61.28
+  },
+  {
+   "id": "P2-228",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DA AULA INFORMATIZADA",
+   "number": "228",
+   "label": "228 - SALA DA AULA INFORMATIZADA",
+   "x": 36.2,
+   "y": 13.86,
+   "z": 5.0,
+   "category": "sala_de_aula",
+   "area_m2": 30.24
+  },
+  {
+   "id": "P2-229",
+   "floor": "P2",
+   "type": "room",
+   "name": "LABORATÓRIO DE INFORMÁTICA",
+   "number": "229",
+   "label": "229 - LABORATÓRIO DE INFORMÁTICA",
+   "x": 28.19,
+   "y": 13.93,
+   "z": 5.0,
+   "category": "laboratorio",
+   "area_m2": 32.25
+  },
+  {
+   "id": "P2-229-A",
+   "floor": "P2",
+   "type": "room",
+   "name": "CHEFIA DO LAB DE INFORMÁTICA",
+   "number": "229-A",
+   "label": "229-A - CHEFIA DO LAB DE INFORMÁTICA",
+   "x": 31.86,
+   "y": 15.03,
+   "z": 5.0,
+   "category": "laboratorio",
+   "area_m2": 13.56
+  },
+  {
+   "id": "P2-232",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA PROF. DO DEPT. ECC",
+   "number": "232",
+   "label": "232 - SALA PROF. DO DEPT. ECC",
+   "x": 26.6,
+   "y": 3.56,
+   "z": 5.0,
+   "category": "sala_professores",
+   "area_m2": 30.22
+  },
+  {
+   "id": "P2-234-A",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE COMPUTADORES",
+   "number": "234-A",
+   "label": "234-A - SALA DE COMPUTADORES",
+   "x": 15.66,
+   "y": 2.65,
+   "z": 5.0,
+   "category": "outro",
+   "area_m2": 15.73
+  },
+  {
+   "id": "P2-234-B",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA",
+   "number": "234-B",
+   "label": "234-B - SALA",
+   "x": 20.64,
+   "y": 4.06,
+   "z": 5.0,
+   "category": "outro",
+   "area_m2": 33.1,
+   "note": "Sem nome na planta"
+  },
+  {
+   "id": "P2-234-C",
+   "floor": "P2",
+   "type": "room",
+   "name": "CHEFIA DO DEPT. ECC",
+   "number": "234-C",
+   "label": "234-C - CHEFIA DO DEPT. ECC",
+   "x": 22.12,
+   "y": 1.62,
+   "z": 5.0,
+   "category": "administrativo",
+   "area_m2": 9.99
+  },
+  {
+   "id": "P2-235",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "number": "235",
+   "label": "235 - SALA DE AULA",
+   "x": 20.04,
+   "y": 13.93,
+   "z": 5.0,
+   "category": "sala_de_aula",
+   "area_m2": 85.15
+  },
+  {
+   "id": "P2-236",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE AULA",
+   "number": "236",
+   "label": "236 - SALA DE AULA",
+   "x": 6.63,
+   "y": 13.93,
+   "z": 5.0,
+   "category": "sala_de_aula",
+   "area_m2": 78.44
+  },
+  {
+   "id": "P2-237",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA",
+   "number": "237",
+   "label": "237 - SALA",
+   "x": 10.83,
+   "y": 3.18,
+   "z": 5.0,
+   "category": "outro",
+   "area_m2": 12.58,
+   "note": "Sem nome na planta"
+  },
+  {
+   "id": "P2-238-A",
+   "floor": "P2",
+   "type": "room",
+   "name": "S. MONITOR",
+   "number": "238-A",
+   "label": "238-A - S. MONITOR",
+   "x": 8.5,
+   "y": 3.18,
+   "z": 5.0,
+   "category": "sala_professores",
+   "area_m2": 12.83
+  },
+  {
+   "id": "P2-238-B",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA PROF. DO DEPT. ECC",
+   "number": "238-B",
+   "label": "238-B - SALA PROF. DO DEPT. ECC",
+   "x": 5.5,
+   "y": 3.18,
+   "z": 5.0,
+   "category": "sala_professores",
+   "area_m2": 18.96
+  },
+  {
+   "id": "P2-238-C",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA PROF. DO DEPT. ECC",
+   "number": "238-C",
+   "label": "238-C - SALA PROF. DO DEPT. ECC",
+   "x": 1.8,
+   "y": 3.18,
+   "z": 5.0,
+   "category": "sala_professores",
+   "area_m2": 22.75
+  },
+  {
+   "id": "P2-239",
+   "floor": "P2",
+   "type": "room",
+   "name": "PROGRAMA PÓS-GRADUAÇÃO ENGENHARIA CIVIL",
+   "number": "239",
+   "label": "239 - PROGRAMA PÓS-GRADUAÇÃO ENGENHARIA CIVIL",
+   "x": 3.74,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "administrativo",
+   "area_m2": 19.89
+  },
+  {
+   "id": "P2-COPA",
+   "floor": "P2",
+   "type": "room",
+   "name": "COPA",
+   "label": "COPA",
+   "x": 34.96,
+   "y": 2.33,
+   "z": 5.0,
+   "category": "alimentacao",
+   "area_m2": 13.7
+  },
+  {
+   "id": "P2-PNE-E",
+   "floor": "P2",
+   "type": "room",
+   "name": "SANITÁRIO PNE",
+   "label": "SANITÁRIO PNE",
+   "x": 91.97,
+   "y": 4.2,
+   "z": 5.0,
+   "category": "sanitario",
+   "area_m2": 3.16,
+   "accessible": true
+  },
+  {
+   "id": "P2-PNE-W",
+   "floor": "P2",
+   "type": "room",
+   "name": "SANITÁRIO PNE",
+   "label": "SANITÁRIO PNE",
+   "x": 31.29,
+   "y": 6.31,
+   "z": 5.0,
+   "category": "sanitario",
+   "area_m2": 2.16,
+   "accessible": true
+  },
+  {
+   "id": "P2-SALA-1498",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA",
+   "label": "SALA",
+   "x": 13.19,
+   "y": 2.5,
+   "z": 5.0,
+   "category": "outro",
+   "area_m2": 14.98,
+   "note": "Sem nome na planta; acesso pela Sala de Computadores"
+  },
+  {
+   "id": "P2-SALA-2290",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA",
+   "label": "SALA",
+   "x": 79.73,
+   "y": 14.5,
+   "z": 5.0,
+   "category": "outro",
+   "area_m2": 22.9,
+   "note": "Sem nome na planta"
+  },
+  {
+   "id": "P2-SALA-PROF-1720",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE PROF.",
+   "label": "SALA DE PROF.",
+   "x": 106.43,
+   "y": 3.56,
+   "z": 5.0,
+   "category": "sala_professores",
+   "area_m2": 17.2
+  },
+  {
+   "id": "P2-SALA-PROF-811",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA PROF.",
+   "label": "SALA PROF.",
+   "x": 73.45,
+   "y": 15.31,
+   "z": 5.0,
+   "category": "sala_professores",
+   "area_m2": 8.11
+  },
+  {
+   "id": "P2-SALA-PROF-861",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA PROF.",
+   "label": "SALA PROF.",
+   "x": 76.27,
+   "y": 15.31,
+   "z": 5.0,
+   "category": "sala_professores",
+   "area_m2": 8.61
+  },
+  {
+   "id": "P2-SALA-PROF-EG",
+   "floor": "P2",
+   "type": "room",
+   "name": "SALA DE PROF. DO DEPT. E.G.",
+   "label": "SALA DE PROF. DO DEPT. E.G.",
+   "x": 117.16,
+   "y": 3.56,
+   "z": 5.0,
+   "category": "sala_professores",
+   "area_m2": 72.58
+  },
+  {
+   "id": "P2-SAN-257A",
+   "floor": "P2",
+   "type": "room",
+   "name": "SANITÁRIO",
+   "label": "SANITÁRIO",
+   "x": 34.82,
+   "y": 4.62,
+   "z": 5.0,
+   "category": "sanitario",
+   "area_m2": 2.57
+  },
+  {
+   "id": "P2-SAN-257B",
+   "floor": "P2",
+   "type": "room",
+   "name": "SANITÁRIO",
+   "label": "SANITÁRIO",
+   "x": 34.82,
+   "y": 6.39,
+   "z": 5.0,
+   "category": "sanitario",
+   "area_m2": 2.57
+  },
+  {
+   "id": "P2-SAN-959",
+   "floor": "P2",
+   "type": "room",
+   "name": "SANITÁRIO",
+   "label": "SANITÁRIO",
+   "x": 93.06,
+   "y": 2.22,
+   "z": 5.0,
+   "category": "sanitario",
+   "area_m2": 9.59
+  },
+  {
+   "id": "P2-SAN-W1",
+   "floor": "P2",
+   "type": "room",
+   "name": "SANITÁRIO",
+   "label": "SANITÁRIO",
+   "x": 29.81,
+   "y": 3.56,
+   "z": 5.0,
+   "category": "sanitario",
+   "area_m2": 12.22
+  },
+  {
+   "id": "P2-SAN-W2",
+   "floor": "P2",
+   "type": "room",
+   "name": "SANITÁRIO",
+   "label": "SANITÁRIO",
+   "x": 32.53,
+   "y": 4.16,
+   "z": 5.0,
+   "category": "sanitario",
+   "area_m2": 12.22
+  },
+  {
+   "id": "P2-202",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CIRCULAÇÃO (PASSARELA LESTE)",
+   "number": "202",
+   "label": "202 - CIRCULAÇÃO (PASSARELA LESTE)",
+   "x": 109.93,
+   "y": 3.56,
+   "z": 5.0,
+   "category": "circulacao",
+   "area_m2": 21.21
+  },
+  {
+   "id": "P2-216",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CIRCULAÇÃO 216",
+   "number": "216",
+   "label": "216 - CIRCULAÇÃO 216",
+   "x": 75.74,
+   "y": 11.47,
+   "z": 5.0,
+   "category": "circulacao",
+   "area_m2": 9.58
+  },
+  {
+   "id": "P2-230",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "HALL SANITÁRIOS",
+   "number": "230",
+   "label": "230 - HALL SANITÁRIOS",
+   "x": 31.29,
+   "y": 6.46,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-234",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "VESTÍBULO 234",
+   "number": "234",
+   "label": "234 - VESTÍBULO 234",
+   "x": 17.89,
+   "y": 6.21,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-238",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "VESTÍBULO 238",
+   "number": "238",
+   "label": "238 - VESTÍBULO 238",
+   "x": 7.9,
+   "y": 6.31,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C01",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 8.01,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C02",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 10.23,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C03",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 12.52,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C04",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 15.06,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C05",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 17.78,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C06",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 24.73,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C07",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 31.29,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C08",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 32.17,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C09",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 36.05,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C10",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 36.9,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C11",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 38.95,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C12",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 40.89,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C13",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 43.07,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C14",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 43.71,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C15",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 51.36,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C16",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 53.45,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C17",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 54.96,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C18",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 63.01,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C19",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 67.87,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C20",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 69.07,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C21",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 74.3,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C22",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 78.6,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C23",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 82.2,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C24",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 85.69,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C25",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 87.52,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C26",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 88.05,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C27",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 89.75,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C28",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 91.16,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C29",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 92.22,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C30",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 93.1,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C31",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 94.33,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C32",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 98.04,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C33",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 101.49,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C34",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 107.46,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C35",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 109.5,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C36",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 109.93,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-C37",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CORREDOR",
+   "label": "CORREDOR",
+   "x": 112.25,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-HALL",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "HALL",
+   "label": "HALL",
+   "x": 41.17,
+   "y": 2.33,
+   "z": 5.0,
+   "category": "circulacao",
+   "area_m2": 53.56
+  },
+  {
+   "id": "P2-SAN-MINI",
+   "floor": "P2",
+   "type": "corridor",
+   "name": "CIRCULAÇÃO SANITÁRIOS",
+   "label": "CIRCULAÇÃO SANITÁRIOS",
+   "x": 36.76,
+   "y": 5.86,
+   "z": 5.0,
+   "category": "circulacao"
+  },
+  {
+   "id": "P2-P-COPA",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 37.43,
+   "y": 3.28,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P-PNE-E",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 92.22,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P-PNE-W",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 31.29,
+   "y": 6.74,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P-SALA-1498",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 13.83,
+   "y": 3.92,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P-SALA-2290",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 78.11,
+   "y": 10.69,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P-SALA-PROF-1720",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 104.92,
+   "y": 4.83,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P-SALA-PROF-811",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 74.22,
+   "y": 13.09,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P-SALA-PROF-861",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 75.57,
+   "y": 13.09,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P-SALA-PROF-EG",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 112.25,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P-SAN-257A",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 35.6,
+   "y": 4.69,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P-SAN-257B",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 35.6,
+   "y": 6.31,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P-SAN-959",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 93.1,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P-SAN-MINI",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 36.05,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P-SAN-W1",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 29.6,
+   "y": 5.5,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P-SAN-W2",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA",
+   "label": "PORTA",
+   "x": 32.95,
+   "y": 5.5,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P201",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 201",
+   "number": "201",
+   "label": "PORTA 201",
+   "x": 115.22,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P202",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 202",
+   "number": "202",
+   "label": "PORTA 202",
+   "x": 109.93,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P203",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 203",
+   "number": "203",
+   "label": "PORTA 203",
+   "x": 109.5,
+   "y": 10.21,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P204",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 204",
+   "number": "204",
+   "label": "PORTA 204",
+   "x": 101.49,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P204-A",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 204-A",
+   "number": "204-A",
+   "label": "PORTA 204-A",
+   "x": 98.88,
+   "y": 3.63,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P204-B",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 204-B",
+   "number": "204-B",
+   "label": "PORTA 204-B",
+   "x": 104.18,
+   "y": 5.75,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P205",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 205",
+   "number": "205",
+   "label": "PORTA 205",
+   "x": 98.04,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P206",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 206",
+   "number": "206",
+   "label": "PORTA 206",
+   "x": 94.33,
+   "y": 10.21,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P206-A",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 206-A",
+   "number": "206-A",
+   "label": "PORTA 206-A",
+   "x": 107.46,
+   "y": 10.21,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P209",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 209",
+   "number": "209",
+   "label": "PORTA 209",
+   "x": 89.75,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P210",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 210",
+   "number": "210",
+   "label": "PORTA 210",
+   "x": 87.52,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P212",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 212",
+   "number": "212",
+   "label": "PORTA 212",
+   "x": 88.05,
+   "y": 10.21,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P213",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 213",
+   "number": "213",
+   "label": "PORTA 213",
+   "x": 85.69,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P213-C",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 213-C",
+   "number": "213-C",
+   "label": "PORTA 213-C",
+   "x": 86.92,
+   "y": 3.92,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P214",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 214",
+   "number": "214",
+   "label": "PORTA 214",
+   "x": 82.2,
+   "y": 10.21,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P215",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 215",
+   "number": "215",
+   "label": "PORTA 215",
+   "x": 78.6,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P216",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 216",
+   "number": "216",
+   "label": "PORTA 216",
+   "x": 74.3,
+   "y": 10.21,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P217",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 217",
+   "number": "217",
+   "label": "PORTA 217",
+   "x": 69.07,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P218",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 218",
+   "number": "218",
+   "label": "PORTA 218",
+   "x": 67.87,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P219",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 219",
+   "number": "219",
+   "label": "PORTA 219",
+   "x": 63.01,
+   "y": 10.21,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P220",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 220",
+   "number": "220",
+   "label": "PORTA 220",
+   "x": 54.96,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P221",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 221",
+   "number": "221",
+   "label": "PORTA 221",
+   "x": 53.45,
+   "y": 10.21,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P222",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 222",
+   "number": "222",
+   "label": "PORTA 222",
+   "x": 51.36,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P224",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 224",
+   "number": "224",
+   "label": "PORTA 224",
+   "x": 43.71,
+   "y": 10.21,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P228",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 228",
+   "number": "228",
+   "label": "PORTA 228",
+   "x": 36.9,
+   "y": 10.21,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P229",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 229",
+   "number": "229",
+   "label": "PORTA 229",
+   "x": 32.17,
+   "y": 10.21,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P229-A",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 229-A",
+   "number": "229-A",
+   "label": "PORTA 229-A",
+   "x": 30.66,
+   "y": 13.44,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P232",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 232",
+   "number": "232",
+   "label": "PORTA 232",
+   "x": 24.73,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P234",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 234",
+   "number": "234",
+   "label": "PORTA 234",
+   "x": 17.78,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P234-A",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 234-A",
+   "number": "234-A",
+   "label": "PORTA 234-A",
+   "x": 17.04,
+   "y": 5.5,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P234-B",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 234-B",
+   "number": "234-B",
+   "label": "PORTA 234-B",
+   "x": 18.31,
+   "y": 5.22,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P234-C",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 234-C",
+   "number": "234-C",
+   "label": "PORTA 234-C",
+   "x": 20.25,
+   "y": 2.15,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P235",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 235",
+   "number": "235",
+   "label": "PORTA 235",
+   "x": 15.06,
+   "y": 10.21,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P236",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 236",
+   "number": "236",
+   "label": "PORTA 236",
+   "x": 12.52,
+   "y": 10.21,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P237",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 237",
+   "number": "237",
+   "label": "PORTA 237",
+   "x": 10.23,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P238",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 238",
+   "number": "238",
+   "label": "PORTA 238",
+   "x": 8.01,
+   "y": 6.91,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P238-A",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 238-A",
+   "number": "238-A",
+   "label": "PORTA 238-A",
+   "x": 7.41,
+   "y": 5.22,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P238-B",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 238-B",
+   "number": "238-B",
+   "label": "PORTA 238-B",
+   "x": 7.09,
+   "y": 5.22,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P238-C",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 238-C",
+   "number": "238-C",
+   "label": "PORTA 238-C",
+   "x": 3.14,
+   "y": 5.61,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-P239",
+   "floor": "P2",
+   "type": "door",
+   "name": "PORTA 239",
+   "number": "239",
+   "label": "PORTA 239",
+   "x": 7.3,
+   "y": 8.57,
+   "z": 5.0,
+   "category": "porta"
+  },
+  {
+   "id": "P2-E1",
+   "floor": "P2",
+   "type": "stairs",
+   "name": "ESCADA 1",
+   "label": "ESCADA 1",
+   "x": 40.89,
+   "y": 10.51,
+   "z": 5.0,
+   "category": "escada"
+  },
+  {
+   "id": "P2-E2",
+   "floor": "P2",
+   "type": "stairs",
+   "name": "ESCADA 2",
+   "label": "ESCADA 2",
+   "x": 91.16,
+   "y": 10.51,
+   "z": 5.0,
+   "category": "escada"
+  },
+  {
+   "id": "P2-GAP-ESC",
+   "floor": "P2",
+   "type": "stairs",
+   "name": "ESCADA GAP (BASE)",
+   "label": "ESCADA GAP (BASE)",
+   "x": 83.57,
+   "y": 4.55,
+   "z": 5.0,
+   "category": "escada"
+  },
+  {
+   "id": "P2-PASSARELA-LESTE",
+   "floor": "P2",
+   "type": "exit",
+   "name": "PASSARELA LESTE",
+   "label": "PASSARELA LESTE",
+   "x": 109.93,
+   "y": -0.14,
+   "z": 5.0,
+   "category": "saida"
+  },
+  {
+   "id": "P2-PASSARELA-OESTE",
+   "floor": "P2",
+   "type": "exit",
+   "name": "PASSARELA OESTE",
+   "label": "PASSARELA OESTE",
+   "x": 41.49,
+   "y": -0.14,
+   "z": 5.0,
+   "category": "saida"
+  },
+  {
+   "id": "P2-ARQUIVO-GAP",
+   "floor": "P2-MEZ1",
+   "type": "room",
+   "name": "ARQUIVO DO GAP",
+   "label": "ARQUIVO DO GAP",
+   "x": 81.1,
+   "y": 2.29,
+   "z": 6.0,
+   "category": "servico",
+   "area_m2": 20.0
+  },
+  {
+   "id": "P2-SECRETARIA-GAP",
+   "floor": "P2-MEZ1",
+   "type": "room",
+   "name": "SECRETARIA DO GAP",
+   "label": "SECRETARIA DO GAP",
+   "x": 84.7,
+   "y": 1.45,
+   "z": 6.0,
+   "category": "administrativo",
+   "area_m2": 8.53
+  },
+  {
+   "id": "P2-GAP-6",
+   "floor": "P2-MEZ1",
+   "type": "stairs",
+   "name": "PATAMAR 6,00 (1º MEZANINO)",
+   "label": "PATAMAR 6,00 (1º MEZANINO)",
+   "x": 82.51,
+   "y": 3.49,
+   "z": 6.0,
+   "category": "escada"
+  },
+  {
+   "id": "P2-ACESSORIA-1",
+   "floor": "P2-MEZ2",
+   "type": "room",
+   "name": "ACESSORIA DE COMUNICAÇÃO DO CT",
+   "label": "ACESSORIA DE COMUNICAÇÃO DO CT",
+   "x": 81.14,
+   "y": 2.05,
+   "z": 7.0,
+   "category": "administrativo",
+   "area_m2": 13.81
+  },
+  {
+   "id": "P2-ACESSORIA-2",
+   "floor": "P2-MEZ2",
+   "type": "room",
+   "name": "ACESSORIA DE COMUNICAÇÃO DO CT",
+   "label": "ACESSORIA DE COMUNICAÇÃO DO CT",
+   "x": 81.1,
+   "y": 5.61,
+   "z": 7.0,
+   "category": "administrativo",
+   "area_m2": 8.24
+  },
+  {
+   "id": "P2-GAP-7",
+   "floor": "P2-MEZ2",
+   "type": "stairs",
+   "name": "PATAMAR 7,00 (2º MEZANINO)",
+   "label": "PATAMAR 7,00 (2º MEZANINO)",
+   "x": 83.04,
+   "y": 3.92,
+   "z": 7.0,
+   "category": "escada"
+  }
+ ],
+ "edges": [
+  {
+   "from": "P2-201",
+   "to": "P2-P201",
+   "weight": 3.77,
+   "type": "door"
+  },
+  {
+   "from": "P2-202",
+   "to": "P2-P202",
+   "weight": 3.35,
+   "type": "door"
+  },
+  {
+   "from": "P2-202",
+   "to": "P2-PASSARELA-LESTE",
+   "weight": 3.7,
+   "type": "open"
+  },
+  {
+   "from": "P2-203",
+   "to": "P2-P203",
+   "weight": 7.33,
+   "type": "door"
+  },
+  {
+   "from": "P2-204",
+   "to": "P2-P-SALA-PROF-1720",
+   "weight": 3.38,
+   "type": "door"
+  },
+  {
+   "from": "P2-204",
+   "to": "P2-P204",
+   "weight": 1.72,
+   "type": "door"
+  },
+  {
+   "from": "P2-204",
+   "to": "P2-P204-A",
+   "weight": 3.1,
+   "type": "door"
+  },
+  {
+   "from": "P2-204",
+   "to": "P2-P204-B",
+   "weight": 2.68,
+   "type": "door"
+  },
+  {
+   "from": "P2-204-A",
+   "to": "P2-P204-A",
+   "weight": 2.86,
+   "type": "door"
+  },
+  {
+   "from": "P2-204-B",
+   "to": "P2-P204-B",
+   "weight": 1.94,
+   "type": "door"
+  },
+  {
+   "from": "P2-205",
+   "to": "P2-P205",
+   "weight": 3.82,
+   "type": "door"
+  },
+  {
+   "from": "P2-206",
+   "to": "P2-P206",
+   "weight": 4.8,
+   "type": "door"
+  },
+  {
+   "from": "P2-206-A",
+   "to": "P2-P206-A",
+   "weight": 4.67,
+   "type": "door"
+  },
+  {
+   "from": "P2-209",
+   "to": "P2-P209",
+   "weight": 2.68,
+   "type": "door"
+  },
+  {
+   "from": "P2-210",
+   "to": "P2-P210",
+   "weight": 4.7,
+   "type": "door"
+  },
+  {
+   "from": "P2-210",
+   "to": "P2-P213-C",
+   "weight": 1.9,
+   "type": "door"
+  },
+  {
+   "from": "P2-212",
+   "to": "P2-P212",
+   "weight": 3.77,
+   "type": "door"
+  },
+  {
+   "from": "P2-213",
+   "to": "P2-GAP-ESC",
+   "weight": 1.52,
+   "type": "room"
+  },
+  {
+   "from": "P2-213",
+   "to": "P2-P213",
+   "weight": 2.11,
+   "type": "door"
+  },
+  {
+   "from": "P2-213",
+   "to": "P2-P213-C",
+   "weight": 2.11,
+   "type": "door"
+  },
+  {
+   "from": "P2-214",
+   "to": "P2-P214",
+   "weight": 3.91,
+   "type": "door"
+  },
+  {
+   "from": "P2-215",
+   "to": "P2-P215",
+   "weight": 4.82,
+   "type": "door"
+  },
+  {
+   "from": "P2-216",
+   "to": "P2-P-SALA-2290",
+   "weight": 2.5,
+   "type": "door"
+  },
+  {
+   "from": "P2-216",
+   "to": "P2-P-SALA-PROF-811",
+   "weight": 2.22,
+   "type": "door"
+  },
+  {
+   "from": "P2-216",
+   "to": "P2-P-SALA-PROF-861",
+   "weight": 1.63,
+   "type": "door"
+  },
+  {
+   "from": "P2-216",
+   "to": "P2-P216",
+   "weight": 1.91,
+   "type": "door"
+  },
+  {
+   "from": "P2-217",
+   "to": "P2-P217",
+   "weight": 3.42,
+   "type": "door"
+  },
+  {
+   "from": "P2-218",
+   "to": "P2-P218",
+   "weight": 5.67,
+   "type": "door"
+  },
+  {
+   "from": "P2-219",
+   "to": "P2-P219",
+   "weight": 5.82,
+   "type": "door"
+  },
+  {
+   "from": "P2-221",
+   "to": "P2-P221",
+   "weight": 5.72,
+   "type": "door"
+  },
+  {
+   "from": "P2-222",
+   "to": "P2-P220",
+   "weight": 4.69,
+   "type": "door"
+  },
+  {
+   "from": "P2-222",
+   "to": "P2-P222",
+   "weight": 3.37,
+   "type": "door"
+  },
+  {
+   "from": "P2-224",
+   "to": "P2-P224",
+   "weight": 5.77,
+   "type": "door"
+  },
+  {
+   "from": "P2-228",
+   "to": "P2-P228",
+   "weight": 3.72,
+   "type": "door"
+  },
+  {
+   "from": "P2-229",
+   "to": "P2-P229",
+   "weight": 5.45,
+   "type": "door"
+  },
+  {
+   "from": "P2-229",
+   "to": "P2-P229-A",
+   "weight": 2.52,
+   "type": "door"
+  },
+  {
+   "from": "P2-229-A",
+   "to": "P2-P229-A",
+   "weight": 1.99,
+   "type": "door"
+  },
+  {
+   "from": "P2-230",
+   "to": "P2-C07",
+   "weight": 2.11,
+   "type": "open"
+  },
+  {
+   "from": "P2-230",
+   "to": "P2-P-PNE-W",
+   "weight": 0.28,
+   "type": "door"
+  },
+  {
+   "from": "P2-230",
+   "to": "P2-P-SAN-W1",
+   "weight": 1.94,
+   "type": "door"
+  },
+  {
+   "from": "P2-230",
+   "to": "P2-P-SAN-W2",
+   "weight": 1.92,
+   "type": "door"
+  },
+  {
+   "from": "P2-232",
+   "to": "P2-P232",
+   "weight": 3.84,
+   "type": "door"
+  },
+  {
+   "from": "P2-234",
+   "to": "P2-P234",
+   "weight": 0.71,
+   "type": "door"
+  },
+  {
+   "from": "P2-234",
+   "to": "P2-P234-A",
+   "weight": 1.11,
+   "type": "door"
+  },
+  {
+   "from": "P2-234",
+   "to": "P2-P234-B",
+   "weight": 1.08,
+   "type": "door"
+  },
+  {
+   "from": "P2-234-A",
+   "to": "P2-P-SALA-1498",
+   "weight": 2.23,
+   "type": "door"
+  },
+  {
+   "from": "P2-234-A",
+   "to": "P2-P234-A",
+   "weight": 3.17,
+   "type": "door"
+  },
+  {
+   "from": "P2-234-B",
+   "to": "P2-P234-B",
+   "weight": 2.6,
+   "type": "door"
+  },
+  {
+   "from": "P2-234-B",
+   "to": "P2-P234-C",
+   "weight": 1.95,
+   "type": "door"
+  },
+  {
+   "from": "P2-234-C",
+   "to": "P2-P234-C",
+   "weight": 1.94,
+   "type": "door"
+  },
+  {
+   "from": "P2-235",
+   "to": "P2-P235",
+   "weight": 6.22,
+   "type": "door"
+  },
+  {
+   "from": "P2-236",
+   "to": "P2-P236",
+   "weight": 6.97,
+   "type": "door"
+  },
+  {
+   "from": "P2-237",
+   "to": "P2-P237",
+   "weight": 3.78,
+   "type": "door"
+  },
+  {
+   "from": "P2-238",
+   "to": "P2-P238",
+   "weight": 0.61,
+   "type": "door"
+  },
+  {
+   "from": "P2-238",
+   "to": "P2-P238-A",
+   "weight": 1.2,
+   "type": "door"
+  },
+  {
+   "from": "P2-238",
+   "to": "P2-P238-B",
+   "weight": 1.36,
+   "type": "door"
+  },
+  {
+   "from": "P2-238",
+   "to": "P2-P238-C",
+   "weight": 4.81,
+   "type": "door"
+  },
+  {
+   "from": "P2-238-A",
+   "to": "P2-P238-A",
+   "weight": 2.31,
+   "type": "door"
+  },
+  {
+   "from": "P2-238-B",
+   "to": "P2-P238-B",
+   "weight": 2.59,
+   "type": "door"
+  },
+  {
+   "from": "P2-238-C",
+   "to": "P2-P238-C",
+   "weight": 2.77,
+   "type": "door"
+  },
+  {
+   "from": "P2-239",
+   "to": "P2-P239",
+   "weight": 3.56,
+   "type": "door"
+  },
+  {
+   "from": "P2-ACESSORIA-1",
+   "to": "P2-GAP-7",
+   "weight": 2.67,
+   "type": "door"
+  },
+  {
+   "from": "P2-ACESSORIA-2",
+   "to": "P2-GAP-7",
+   "weight": 2.57,
+   "type": "door"
+  },
+  {
+   "from": "P2-ARQUIVO-GAP",
+   "to": "P2-GAP-6",
+   "weight": 1.85,
+   "type": "door"
+  },
+  {
+   "from": "P2-C01",
+   "to": "P2-C02",
+   "weight": 2.22,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C01",
+   "to": "P2-P238",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C01",
+   "to": "P2-P239",
+   "weight": 0.71,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C02",
+   "to": "P2-C03",
+   "weight": 2.29,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C02",
+   "to": "P2-P237",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C03",
+   "to": "P2-C04",
+   "weight": 2.54,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C03",
+   "to": "P2-P236",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "P2-C04",
+   "to": "P2-C05",
+   "weight": 2.72,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C04",
+   "to": "P2-P235",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "P2-C05",
+   "to": "P2-C06",
+   "weight": 6.95,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C05",
+   "to": "P2-P234",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C06",
+   "to": "P2-P232",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C07",
+   "to": "P2-C06",
+   "weight": 6.56,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C07",
+   "to": "P2-C08",
+   "weight": 0.88,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C08",
+   "to": "P2-C09",
+   "weight": 3.88,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C08",
+   "to": "P2-P229",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "P2-C09",
+   "to": "P2-C10",
+   "weight": 0.85,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C09",
+   "to": "P2-P-SAN-MINI",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C10",
+   "to": "P2-C11",
+   "weight": 2.05,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C10",
+   "to": "P2-P228",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "P2-C11",
+   "to": "P2-C12",
+   "weight": 1.94,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C11",
+   "to": "P2-C13",
+   "weight": 4.12,
+   "type": "open"
+  },
+  {
+   "from": "P2-C11",
+   "to": "P2-HALL",
+   "weight": 6.62,
+   "type": "open"
+  },
+  {
+   "from": "P2-C11",
+   "to": "P2-P-COPA",
+   "weight": 5.5,
+   "type": "open"
+  },
+  {
+   "from": "P2-C11",
+   "to": "P2-PASSARELA-OESTE",
+   "weight": 9.07,
+   "type": "open"
+  },
+  {
+   "from": "P2-C12",
+   "to": "P2-C13",
+   "weight": 2.18,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C12",
+   "to": "P2-E1",
+   "weight": 1.94,
+   "type": "open"
+  },
+  {
+   "from": "P2-C12",
+   "to": "P2-HALL",
+   "weight": 6.25,
+   "type": "open"
+  },
+  {
+   "from": "P2-C12",
+   "to": "P2-P-COPA",
+   "weight": 6.32,
+   "type": "open"
+  },
+  {
+   "from": "P2-C12",
+   "to": "P2-PASSARELA-OESTE",
+   "weight": 8.73,
+   "type": "open"
+  },
+  {
+   "from": "P2-C13",
+   "to": "P2-C14",
+   "weight": 0.64,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C13",
+   "to": "P2-HALL",
+   "weight": 6.52,
+   "type": "open"
+  },
+  {
+   "from": "P2-C13",
+   "to": "P2-P-COPA",
+   "weight": 7.73,
+   "type": "open"
+  },
+  {
+   "from": "P2-C13",
+   "to": "P2-PASSARELA-OESTE",
+   "weight": 8.85,
+   "type": "open"
+  },
+  {
+   "from": "P2-C14",
+   "to": "P2-C15",
+   "weight": 7.65,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C14",
+   "to": "P2-P224",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "P2-C15",
+   "to": "P2-C16",
+   "weight": 2.09,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C15",
+   "to": "P2-P222",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C16",
+   "to": "P2-C17",
+   "weight": 1.51,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C16",
+   "to": "P2-P221",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "P2-C17",
+   "to": "P2-C18",
+   "weight": 8.05,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C17",
+   "to": "P2-P220",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C18",
+   "to": "P2-C19",
+   "weight": 4.86,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C18",
+   "to": "P2-P219",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "P2-C19",
+   "to": "P2-C20",
+   "weight": 1.2,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C19",
+   "to": "P2-P218",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C20",
+   "to": "P2-C21",
+   "weight": 5.23,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C20",
+   "to": "P2-P217",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C21",
+   "to": "P2-C22",
+   "weight": 4.3,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C21",
+   "to": "P2-P216",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "P2-C22",
+   "to": "P2-C23",
+   "weight": 3.6,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C22",
+   "to": "P2-P215",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C23",
+   "to": "P2-C24",
+   "weight": 3.49,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C23",
+   "to": "P2-P214",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "P2-C24",
+   "to": "P2-C25",
+   "weight": 1.83,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C24",
+   "to": "P2-P213",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C25",
+   "to": "P2-C26",
+   "weight": 0.53,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C25",
+   "to": "P2-P210",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C26",
+   "to": "P2-C27",
+   "weight": 1.7,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C26",
+   "to": "P2-P212",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "P2-C27",
+   "to": "P2-C28",
+   "weight": 1.41,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C27",
+   "to": "P2-P209",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C28",
+   "to": "P2-C29",
+   "weight": 1.06,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C28",
+   "to": "P2-E2",
+   "weight": 1.94,
+   "type": "open"
+  },
+  {
+   "from": "P2-C29",
+   "to": "P2-C30",
+   "weight": 0.88,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C29",
+   "to": "P2-P-PNE-E",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C30",
+   "to": "P2-C31",
+   "weight": 1.23,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C30",
+   "to": "P2-P-SAN-959",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C31",
+   "to": "P2-C32",
+   "weight": 3.71,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C31",
+   "to": "P2-P206",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "P2-C32",
+   "to": "P2-C33",
+   "weight": 3.45,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C32",
+   "to": "P2-P205",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C33",
+   "to": "P2-C34",
+   "weight": 5.97,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C33",
+   "to": "P2-P204",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C34",
+   "to": "P2-C35",
+   "weight": 2.04,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C34",
+   "to": "P2-P206-A",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "P2-C35",
+   "to": "P2-C36",
+   "weight": 0.43,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C35",
+   "to": "P2-P203",
+   "weight": 1.64,
+   "type": "door"
+  },
+  {
+   "from": "P2-C36",
+   "to": "P2-C37",
+   "weight": 2.32,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-C36",
+   "to": "P2-P202",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C37",
+   "to": "P2-P-SALA-PROF-EG",
+   "weight": 1.66,
+   "type": "door"
+  },
+  {
+   "from": "P2-C37",
+   "to": "P2-P201",
+   "weight": 2.97,
+   "type": "corridor"
+  },
+  {
+   "from": "P2-COPA",
+   "to": "P2-P-COPA",
+   "weight": 2.65,
+   "type": "door"
+  },
+  {
+   "from": "P2-GAP-6",
+   "to": "P2-SECRETARIA-GAP",
+   "weight": 2.99,
+   "type": "door"
+  },
+  {
+   "from": "P2-HALL",
+   "to": "P2-P-COPA",
+   "weight": 3.86,
+   "type": "door"
+  },
+  {
+   "from": "P2-HALL",
+   "to": "P2-PASSARELA-OESTE",
+   "weight": 2.49,
+   "type": "open"
+  },
+  {
+   "from": "P2-P-COPA",
+   "to": "P2-PASSARELA-OESTE",
+   "weight": 5.31,
+   "type": "open"
+  },
+  {
+   "from": "P2-P-PNE-E",
+   "to": "P2-PNE-E",
+   "weight": 2.72,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-PNE-W",
+   "to": "P2-PNE-W",
+   "weight": 0.43,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-SALA-1498",
+   "to": "P2-SALA-1498",
+   "weight": 1.56,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-SALA-2290",
+   "to": "P2-SALA-2290",
+   "weight": 4.14,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-SALA-PROF-1720",
+   "to": "P2-SALA-PROF-1720",
+   "weight": 1.97,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-SALA-PROF-811",
+   "to": "P2-SALA-PROF-811",
+   "weight": 2.35,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-SALA-PROF-861",
+   "to": "P2-SALA-PROF-861",
+   "weight": 2.33,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-SALA-PROF-EG",
+   "to": "P2-SALA-PROF-EG",
+   "weight": 5.94,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-SAN-257A",
+   "to": "P2-SAN-257A",
+   "weight": 0.78,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-SAN-257A",
+   "to": "P2-SAN-MINI",
+   "weight": 1.65,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-SAN-257B",
+   "to": "P2-SAN-257B",
+   "weight": 0.78,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-SAN-257B",
+   "to": "P2-SAN-MINI",
+   "weight": 1.24,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-SAN-959",
+   "to": "P2-SAN-959",
+   "weight": 4.69,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-SAN-MINI",
+   "to": "P2-SAN-MINI",
+   "weight": 1.27,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-SAN-W1",
+   "to": "P2-SAN-W1",
+   "weight": 1.95,
+   "type": "door"
+  },
+  {
+   "from": "P2-P-SAN-W2",
+   "to": "P2-SAN-W2",
+   "weight": 1.4,
+   "type": "door"
+  },
+  {
+   "from": "P2-GAP-6",
+   "to": "P2-GAP-7",
+   "weight": 2.35,
+   "type": "stairs",
+   "stairs": true,
+   "steps": 6
+  },
+  {
+   "from": "P2-GAP-6",
+   "to": "P2-GAP-ESC",
+   "weight": 2.35,
+   "type": "stairs",
+   "stairs": true,
+   "steps": 6
+  }
+ ],
+ "connections": [
+  {
+   "from": "P2-E1",
+   "to": "P3-E1",
+   "weight": 10.8,
+   "type": "stairs",
+   "stairs": true,
+   "steps": 28
+  },
+  {
+   "from": "P2-E1",
+   "to": "T-E1",
+   "weight": 10.8,
+   "type": "stairs",
+   "stairs": true,
+   "steps": 28
+  },
+  {
+   "from": "P2-E2",
+   "to": "P3-E2",
+   "weight": 10.8,
+   "type": "stairs",
+   "stairs": true,
+   "steps": 28
+  },
+  {
+   "from": "P2-E2",
+   "to": "T-E2",
+   "weight": 10.8,
+   "type": "stairs",
+   "stairs": true,
+   "steps": 28
+  }
+ ]
+}
