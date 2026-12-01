@@ -1,0 +1,158 @@
+package SigaCT.siga_ct
+
+import java.text.Normalizer
+import java.util.PriorityQueue
+
+data class Andar(val id: String, val nome: String, val z: Double, val pai: String?)
+
+data class No(
+    val id: String,
+    val andar: String,
+    val tipo: String, // room, exit, etc.
+    val x: Double,
+    val y: Double,
+    val z: Double,
+    val nota: String?,
+    val nome: String = nota?.takeIf { it.isNotBlank() } ?: id,
+    val numero: String? = null,
+    val rotulo: String = if (!numero.isNullOrBlank()) "$numero - $nome" else nome
+)
+
+data class Aresta(
+    val de: String,
+    val para: String,
+    val peso: Double, // metros
+    val tipo: String,
+    val escada: Boolean
+)
+
+/** pesos[i] é a distância entre caminho[i] e caminho é [i + 1]. */
+data class Rota(val caminho: List<No>, val pesos: List<Double>) {
+    val distanciaM: Double get() = pesos.sum()
+}
+
+private fun normalizar(s: String): String =
+    Normalizer.normalize(s, Normalizer.Form.NFD)
+        .replace(Regex("\\p{M}+"), "")
+        .lowercase()
+        .trim()
+
+class Grafo(
+    val predio: String,
+    val andares: List<Andar>,
+    val nos: Map<String, No>,
+    val arestas: List<Aresta>
+) {
+    private class Vizinho(val id: String, val peso: Double, val escada: Boolean)
+
+    // O grafo é não direcionado.
+    private val vizinhos: Map<String, List<Vizinho>> = run {
+        val m = HashMap<String, MutableList<Vizinho>>()
+        for (a in arestas) {
+            m.getOrPut(a.de) { mutableListOf() }.add(Vizinho(a.para, a.peso, a.escada))
+            m.getOrPut(a.para) { mutableListOf() }.add(Vizinho(a.de, a.peso, a.escada))
+        }
+        m
+    }
+
+    // Locais: salas e saídas/entradas.
+    private val locais: List<Pair<No, String>> =
+        nos.values
+            .filter { it.tipo == "room" || it.tipo == "exit" }
+            .map { it to normalizar(it.rotulo) }
+
+    fun nomeAndar(id: String): String = andares.firstOrNull { it.id == id }?.nome ?: id
+
+    fun buscarLocais(consulta: String, limite: Int = 8): List<No> {
+        val q = normalizar(consulta)
+        if (q.isEmpty()) return emptyList()
+        return locais
+            .mapNotNull { (no, texto) ->
+                val numero = no.numero?.let { normalizar(it) }
+                val pontos = when {
+                    numero == q -> 0
+                    texto.startsWith(q) -> 1
+                    texto.contains(q) -> 2
+                    else -> return@mapNotNull null
+                }
+                pontos to no
+            }
+            .sortedWith(compareBy({ it.first }, { it.second.rotulo }))
+            .take(limite)
+            .map { it.second }
+    }
+
+    /** Dijkstra. Retorna null se não tem. */
+    fun rota(origemId: String, destinoId: String, evitarEscadas: Boolean = false): Rota? {
+        val origem = nos[origemId] ?: return null
+        if (!nos.containsKey(destinoId)) return null
+        if (origemId == destinoId) return Rota(listOf(origem), emptyList())
+
+        val dist = HashMap<String, Double>()
+        val anterior = HashMap<String, String>()
+        val pesoDaAresta = HashMap<String, Double>()
+        val fila = PriorityQueue<Pair<String, Double>>(compareBy<Pair<String, Double>> { it.second })
+
+        dist[origemId] = 0.0
+        fila.add(origemId to 0.0)
+
+        while (fila.isNotEmpty()) {
+            val (u, d) = fila.poll()!!
+            if (d > (dist[u] ?: Double.MAX_VALUE)) continue // entrada velha da fila
+            if (u == destinoId) break
+            for (v in vizinhos[u].orEmpty()) {
+                if (evitarEscadas && v.escada) continue
+                val nd = d + v.peso
+                if (nd < (dist[v.id] ?: Double.MAX_VALUE)) {
+                    dist[v.id] = nd
+                    anterior[v.id] = u
+                    pesoDaAresta[v.id] = v.peso
+                    fila.add(v.id to nd)
+                }
+            }
+        }
+
+        if (destinoId !in anterior) return null
+
+        val ids = ArrayList<String>()
+        val pesos = ArrayList<Double>()
+        var atual = destinoId
+        while (atual != origemId) {
+            ids.add(atual)
+            pesos.add(pesoDaAresta.getValue(atual))
+            atual = anterior.getValue(atual)
+        }
+        ids.add(origemId)
+        ids.reverse()
+        pesos.reverse()
+        return Rota(ids.map { nos.getValue(it) }, pesos)
+    }
+
+    /** Transforma a rota em passos legíveis */
+    fun descrever(rota: Rota): List<String> {
+        val c = rota.caminho
+        if (c.size < 2) return listOf("Você já está no destino.")
+
+        val passos = mutableListOf<String>()
+        var acumulado = 0.0
+        for (i in 1 until c.size) {
+            val a = c[i - 1]
+            val b = c[i]
+            if (a.andar != b.andar) {
+                if (acumulado > 0.5) {
+                    passos += "Caminhe ${Math.round(acumulado)} m (${nomeAndar(a.andar)})"
+                }
+                acumulado = 0.0
+                val verbo = if (b.z > a.z) "Suba" else "Desça"
+                passos += "$verbo a escada até ${nomeAndar(b.andar)}"
+            } else {
+                acumulado += rota.pesos[i - 1]
+            }
+        }
+        if (acumulado > 0.5) {
+            passos += "Caminhe ${Math.round(acumulado)} m (${nomeAndar(c.last().andar)})"
+        }
+        passos += "Você chegou: ${c.last().rotulo}"
+        return passos
+    }
+}
