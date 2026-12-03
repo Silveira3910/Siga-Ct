@@ -26,11 +26,24 @@ data class Aresta(
     val escada: Boolean
 )
 
+data class DiagnosticoGrafo(
+    val orfaos: List<No>
+)
+
 /** pesos[i] é a distância entre caminho[i] e caminho é [i + 1]. */
 data class Rota(val caminho: List<No>, val pesos: List<Double>) {
     val distanciaM: Double get() = pesos.sum()
+    fun noMaisProximo(progressoM: Double): No {
+        if (caminho.isEmpty()) error("Rota vazia")
+        if (caminho.size == 1) return caminho.first()
+        val pos = posicaoEm(progressoM)
+        return caminho.minByOrNull { no ->
+            val dx = no.x - pos.x
+            val dy = no.y - pos.y
+            dx * dx + dy * dy
+        } ?: caminho.first()
+    }
 }
-
 private fun normalizar(s: String): String =
     Normalizer.normalize(s, Normalizer.Form.NFD)
         .replace(Regex("\\p{M}+"), "")
@@ -45,7 +58,6 @@ class Grafo(
 ) {
     private class Vizinho(val id: String, val peso: Double, val escada: Boolean)
 
-    // O grafo é não direcionado.
     private val vizinhos: Map<String, List<Vizinho>> = run {
         val m = HashMap<String, MutableList<Vizinho>>()
         for (a in arestas) {
@@ -55,7 +67,6 @@ class Grafo(
         m
     }
 
-    // Locais: salas e saídas/entradas.
     private val locais: List<Pair<No, String>> =
         nos.values
             .filter { it.tipo == "room" || it.tipo == "exit" }
@@ -82,7 +93,18 @@ class Grafo(
             .map { it.second }
     }
 
-    /** Dijkstra. Retorna null se não tem. */
+    fun diagnosticar(): DiagnosticoGrafo {
+        val conectados = HashSet<String>(arestas.size * 2)
+        for (a in arestas) {
+            conectados.add(a.de)
+            conectados.add(a.para)
+        }
+        val nosOrfaos = nos.values.filter { it.id !in conectados }
+        return DiagnosticoGrafo(orfaos = nosOrfaos)
+    }
+
+
+    /** Dijkstra */
     fun rota(origemId: String, destinoId: String, evitarEscadas: Boolean = false): Rota? {
         val origem = nos[origemId] ?: return null
         if (!nos.containsKey(destinoId)) return null
@@ -128,7 +150,6 @@ class Grafo(
         return Rota(ids.map { nos.getValue(it) }, pesos)
     }
 
-    /** Transforma a rota em passos legíveis */
     fun descrever(rota: Rota): List<String> {
         val c = rota.caminho
         if (c.size < 2) return listOf("Você já está no destino.")

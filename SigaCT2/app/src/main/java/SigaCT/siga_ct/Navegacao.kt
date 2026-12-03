@@ -8,24 +8,26 @@ import android.hardware.SensorManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 
-/** Tamanho médio de um passo, em metros. */
+
 const val COMPRIMENTO_PASSO_M = 0.7
 
-/** Velocidade da simulação em m/s. Caminhada real ≈ 1,4; 3,0 deixa a demonstração mais ágil. */
-const val VELOCIDADE_SIMULACAO_M_S = 3.0
+const val VELOCIDADE_SIMULACAO_M_S = 1.5
 
 enum class Modo { PARADO, SIMULACAO, PASSOS }
 
-/** Um passo da instrução, com o trecho da rota (em metros desde a origem) que ele cobre. */
+/** Um passo da rota da desde a origem  */
 data class Passo(val texto: String, val inicioM: Double, val fimM: Double)
 
 /** Ponto sobre a rota. */
 data class Posicao(val x: Double, val y: Double, val andar: String)
 
-/** Igual ao descrever(), mas guardando em que metro da rota cada passo começa e termina. */
 fun Grafo.gerarPassos(rota: Rota): List<Passo> {
     val c = rota.caminho
     if (c.size < 2) return listOf(Passo("Você já está no destino.", 0.0, 0.0))
@@ -66,7 +68,7 @@ fun Grafo.gerarPassos(rota: Rota): List<Passo> {
     return lista
 }
 
-/** Posição (x, y, andar) a [metros] de distância da origem, andando ao longo da rota. */
+/** Posição (x, y, andar) de distância da origem que anda ao longo da rota */
 fun Rota.posicaoEm(metros: Double): Posicao {
     var restante = metros.coerceIn(0.0, distanciaM)
     for (i in 1 until caminho.size) {
@@ -89,7 +91,6 @@ fun Rota.posicaoEm(metros: Double): Posicao {
 
 /**
  * Escuta o sensor de passos do celular enquanto estiver na composição.
- * Chama [aoPasso] uma vez a cada passo detectado.
  */
 @Composable
 fun ContadorDePassos(aoPasso: () -> Unit) {
@@ -110,5 +111,85 @@ fun ContadorDePassos(aoPasso: () -> Unit) {
             sm.registerListener(ouvinte, sensor, SensorManager.SENSOR_DELAY_NORMAL)
         }
         onDispose { sm.unregisterListener(ouvinte) }
+    }
+}
+
+@Composable
+fun ObservadorOrientacao(
+    ativo: Boolean,
+    aoAtualizarAzimute: (Float) -> Unit
+) {
+    val contexto = LocalContext.current
+    val callbackAtual by rememberUpdatedState(aoAtualizarAzimute)
+    var azimuteSuave by remember { mutableFloatStateOf(0f) }
+    var inicializado by remember { mutableStateOf(false) }
+
+    DisposableEffect(ativo) {
+        if (!ativo) {
+            onDispose {}
+        } else {
+            val sm = contexto.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+            val rotSensor = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+            val accelSensor = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+            val magSensor = sm.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
+
+            val matrizRot = FloatArray(9)
+            val orientacao = FloatArray(3)
+            val gravidade = FloatArray(3)
+            val geomagnetico = FloatArray(3)
+            var temGrav = false
+            var temMag = false
+
+            fun publicarGraus(radianosAzimute: Float) {
+                val graus = ((Math.toDegrees(radianosAzimute.toDouble()).toFloat() % 360f) + 360f) % 360f
+                if (!inicializado) {
+                    azimuteSuave = graus
+                    inicializado = true
+                } else {
+                    val delta = ((graus - azimuteSuave + 540f) % 360f) - 180f
+                    azimuteSuave = ((azimuteSuave + delta * 0.2f) % 360f + 360f) % 360f
+                }
+                callbackAtual(azimuteSuave)
+            }
+
+            val ouvinte = object : SensorEventListener {
+                override fun onSensorChanged(evento: SensorEvent) {
+                    when (evento.sensor.type) {
+                        Sensor.TYPE_ROTATION_VECTOR -> {
+                            SensorManager.getRotationMatrixFromVector(matrizRot, evento.values)
+                            SensorManager.getOrientation(matrizRot, orientacao)
+                            publicarGraus(orientacao[0])
+                        }
+                        Sensor.TYPE_ACCELEROMETER -> {
+                            System.arraycopy(evento.values, 0, gravidade, 0, 3)
+                            temGrav = true
+                        }
+                        Sensor.TYPE_MAGNETIC_FIELD -> {
+                            System.arraycopy(evento.values, 0, geomagnetico, 0, 3)
+                            temMag = true
+                        }
+                    }
+
+                    if (rotSensor == null && temGrav && temMag) {
+                        val ok = SensorManager.getRotationMatrix(matrizRot, null, gravidade, geomagnetico)
+                        if (ok) {
+                            SensorManager.getOrientation(matrizRot, orientacao)
+                            publicarGraus(orientacao[0])
+                        }
+                    }
+                }
+
+                override fun onAccuracyChanged(sensor: Sensor?, precisao: Int) {}
+            }
+
+            if (rotSensor != null) {
+                sm.registerListener(ouvinte, rotSensor, SensorManager.SENSOR_DELAY_UI)
+            } else {
+                accelSensor?.let { sm.registerListener(ouvinte, it, SensorManager.SENSOR_DELAY_UI) }
+                magSensor?.let { sm.registerListener(ouvinte, it, SensorManager.SENSOR_DELAY_UI) }
+            }
+
+            onDispose { sm.unregisterListener(ouvinte) }
+        }
     }
 }

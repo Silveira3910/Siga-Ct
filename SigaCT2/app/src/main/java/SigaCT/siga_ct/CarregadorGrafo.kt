@@ -5,18 +5,11 @@ import org.json.JSONObject
 
 /**
  * Lê o grafo do prédio a partir de um ou mais JSON em app/src/main/assets/.
- *
- * Funciona com o arquivo completo OU com os arquivos separados por andar:
- *  - lê "edges" e também "connections" (onde os arquivos por andar guardam as escadas entre andares);
- *  - junta nós, andares e arestas de todos os arquivos;
- *  - ignora arestas repetidas (a mesma escada aparece em dois arquivos);
- *  - descarta arestas que apontam para um nó que não foi carregado.
- */
+ * */
 object CarregadorGrafo {
 
     const val ARQUIVO_PADRAO = "predio07_completo.json"
 
-    /** Arquivos separados por andar, caso queira usar eles em vez do completo. */
     val ARQUIVOS_POR_ANDAR = listOf(
         "predio07_terreo.json",
         "predio07_2pavimento.json",

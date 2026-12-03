@@ -1,5 +1,4 @@
 package SigaCT.siga_ct
-
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -39,97 +38,129 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.ViewModelProvider
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 val CorPrincipal = Color(0xFF006B5B)
 val CorPartida = Color(0xFF00865A)
 val CorDestino = Color(0xFFD62828)
 val CorVoce = Color(0xFFD81B60)
+
 enum class Escolha { PARTIDA, CHEGADA }
 
-/** Distância máxima entre pontos escolhidos */
-const val RAIO_TOQUE_M = 5.0
+data class OpcoesDebug(
+    val grafo: Boolean = true,
+    val rotulos: Boolean = false,
+    val toque: Boolean = false,
+    val calibrar: Boolean = false
+)
+
+/** Distância máxima de toque */
+const val RAIO_TOQUE_M = 10.0
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val grafo = CarregadorGrafo.deAssets(this)
+        val viewModel = ViewModelProvider(
+            this,
+            NavegacaoViewModelFabrica(grafo, PreferenciasVazias)
+        )[NavegacaoViewModel::class.java]
+
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = CorPrincipal)) {
-                Surface(Modifier.fillMaxSize()) { Tela(grafo) }
+                Surface(Modifier.fillMaxSize()) { Tela(viewModel) }
             }
         }
     }
 }
 
+private fun diferencaAngularGraus(a: Float, b: Float): Float {
+    val diff = ((a - b + 540f) % 360f) - 180f
+    return abs(diff)
+}
+
+/** Direção em graus (0 = Norte/+Y tela, 90 = Leste/+X tela) do segmento da rota. */
+private fun rumoSegmentoAtualGraus(rota: Rota, progressoM: Double): Float? {
+    if (rota.caminho.size < 2 || rota.pesos.isEmpty()) return null
+    var restante = progressoM.coerceIn(0.0, rota.distanciaM)
+    for (i in 1 until rota.caminho.size) {
+        val a = rota.caminho[i - 1]
+        val b = rota.caminho[i]
+        val peso = rota.pesos[i - 1]
+        if (restante <= peso || i == rota.caminho.lastIndex) {
+            val dx = b.x - a.x
+            val dy = b.y - a.y
+            if (hypot(dx, dy) < 1e-4) return null
+            // No plano do mapa: +X = Leste (90°), +Y = Sul/baixo (180°)
+            val ang = Math.toDegrees(atan2(dx, dy)).toFloat()
+            return ((ang % 360f) + 360f) % 360f
+        }
+        restante -= peso
+    }
+    return null
+}
+
 @Composable
-fun Tela(grafo: Grafo) {
+fun Tela(viewModel: NavegacaoViewModel) {
     val contexto = LocalContext.current
+    val estado by viewModel.estado.collectAsState()
+    val grafo = viewModel.grafo
 
-    var origem by remember { mutableStateOf<No?>(null) }
-    var destino by remember { mutableStateOf<No?>(null) }
-    var evitarEscadas by remember { mutableStateOf(false) }
-    var rota by remember { mutableStateOf<Rota?>(null) }
-    var mensagem by remember { mutableStateOf<String?>(null) }
-    var andar by remember { mutableStateOf(grafo.andares.first().id) }
     var escolhendo by remember { mutableStateOf(Escolha.PARTIDA) }
+    var opcoesDebug by remember { mutableStateOf(OpcoesDebug()) }
+    var azimuteGraus by remember { mutableStateOf<Float?>(null) }
+    var autoRecalcularDesvio by remember { mutableStateOf(false) }
+    var passosForaRumo by remember { mutableIntStateOf(0) }
 
-    //  quantos metros já foram "percorridos" na rota.
-    var modo by remember { mutableStateOf(Modo.PARADO) }
-    var progresso by remember { mutableStateOf(0.0) }
-
-    val r = rota
-    val listaPassos = remember(r) { if (r != null) grafo.gerarPassos(r) else emptyList() }
-    val posicao = r?.posicaoEm(progresso)
-    val passoAtual = listaPassos.lastOrNull { it.inicioM <= progresso + 1e-6 }
-    val navegando = r != null && (modo != Modo.PARADO || progresso > 0.0)
+    val r = estado.rota
+    val progresso = estado.progressoM
+    val passoAtual = estado.passoAtual
+    val navegando = estado.navegando
 
     val sensorDisponivel = remember {
         val sm = contexto.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         sm.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) != null
     }
 
-
-    fun limparRota() {
-        rota = null
-        progresso = 0.0
-        modo = Modo.PARADO
-        mensagem = null
+    LaunchedEffect(r, navegando) {
+        passosForaRumo = 0
     }
 
-    fun definirOrigem(no: No?) {
-        origem = no
-        limparRota()
-    }
-
-    fun definirDestino(no: No?) {
-        destino = no
-        limparRota()
+    // Bússola
+    ObservadorOrientacao(ativo = navegando) { graus ->
+        azimuteGraus = graus
     }
 
     val tratarToque: (No) -> Unit = { no ->
         if (escolhendo == Escolha.PARTIDA) {
-            definirOrigem(no)
-            if (destino == null) escolhendo = Escolha.CHEGADA
+            viewModel.definirOrigem(no)
+            if (estado.destino == null) escolhendo = Escolha.CHEGADA
         } else {
-            definirDestino(no)
+            viewModel.definirDestino(no)
         }
     }
 
     val pedirPermissao = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { concedida ->
-        modo = Modo.PASSOS
+        viewModel.iniciarContadorDePassos()
         if (!concedida) {
-            mensagem = "Sem a permissão de atividade física o celular não conta os passos. " +
-                    "Use o botão \"+5 passos (teste)\"."
+            viewModel.mostrarMensagem(
+                "Sem a permissão de atividade física o celular não conta os passos. " +
+                        "Use o botão \"+5 passos (teste)\"."
+            )
         }
     }
 
     fun iniciarPassos() {
         val total = r?.distanciaM ?: return
-        if (progresso >= total) progresso = 0.0
+        if (progresso >= total) viewModel.reiniciar()
         val precisaPermissao = Build.VERSION.SDK_INT >= 29 && sensorDisponivel &&
                 ContextCompat.checkSelfPermission(
                     contexto, Manifest.permission.ACTIVITY_RECOGNITION
@@ -138,53 +169,62 @@ fun Tela(grafo: Grafo) {
             pedirPermissao.launch(Manifest.permission.ACTIVITY_RECOGNITION)
         } else {
             if (!sensorDisponivel) {
-                mensagem = "Este aparelho não tem sensor de passos. Use o botão \"+5 passos (teste)\"."
+                viewModel.mostrarMensagem(
+                    "Este aparelho não tem sensor de passos. Use o botão \"+5 passos (teste)\"."
+                )
             }
-            modo = Modo.PASSOS
+            viewModel.iniciarContadorDePassos()
         }
     }
 
-    // Simulação: avança a posição pela rota na velocidade configurada.
-    LaunchedEffect(modo, rota) {
-        val rr = rota
-        if (modo == Modo.SIMULACAO && rr != null) {
-            val total = rr.distanciaM
+    fun aoDetectarPasso() {
+        viewModel.registrarPasso()
+        val rotaAtual = viewModel.estado.value.rota ?: return
+        val progAtual = viewModel.estado.value.progressoM
+        val rumoAtual = azimuteGraus
+        val rumoEsperado = rumoSegmentoAtualGraus(rotaAtual, progAtual)
+
+        if (rumoAtual != null && rumoEsperado != null) {
+            val delta = diferencaAngularGraus(rumoAtual, rumoEsperado)
+            if (delta > 105f) {
+                passosForaRumo += 1
+                if (passosForaRumo >= 3) {
+                    passosForaRumo = 0
+                    if (autoRecalcularDesvio) {
+                        viewModel.recalcularDaPosicaoAtual("Desvio detectado: rota recalculada")
+                    } else {
+                        viewModel.mostrarMensagem(
+                            "Direção diferente da rota (${delta.roundToInt()}°). Toque em \"Recalcular daqui\" se virou errado."
+                        )
+                    }
+                }
+            } else {
+                passosForaRumo = 0
+            }
+        }
+    }
+
+    // Simulação
+    LaunchedEffect(estado.modo, estado.rota) {
+        if (estado.modo == Modo.SIMULACAO && estado.rota != null) {
             var anterior = withFrameMillis { it }
-            while (progresso < total) {
+            while (viewModel.estado.value.modo == Modo.SIMULACAO) {
                 val agora = withFrameMillis { it }
-                progresso = minOf(
-                    total,
-                    progresso + (agora - anterior) / 1000.0 * VELOCIDADE_SIMULACAO_M_S
-                )
+                val dtSegundos = ((agora - anterior).coerceAtLeast(0L)) / 1000.0
+                viewModel.avancarSimulacao(dtSegundos)
                 anterior = agora
             }
-            modo = Modo.PARADO
         }
     }
 
-    // Quando o contador de passos chega ao fim da rota, para sozinho.
-    LaunchedEffect(progresso, modo) {
-        val rr = rota
-        if (modo == Modo.PASSOS && rr != null && progresso >= rr.distanciaM) {
-            modo = Modo.PARADO
-        }
-    }
-
-    // Troca o andar do mapa automaticamente enquanto navega.
-    LaunchedEffect(posicao?.andar, modo) {
-        if (modo != Modo.PARADO) posicao?.andar?.let { andar = it }
-    }
-
-    // Sensor de passos (só escuta enquanto o modo PASSOS estiver ativo).
-    if (modo == Modo.PASSOS) {
+    // Sensor de passos (modo PASSOS).
+    if (estado.modo == Modo.PASSOS) {
         ContadorDePassos {
-            val total = rota?.distanciaM ?: 0.0
-            progresso = minOf(total, progresso + COMPRIMENTO_PASSO_M)
+            aoDetectarPasso()
         }
     }
 
     Column(Modifier.fillMaxSize()) {
-        // Cabeçalho no estilo do projeto Flutter
         Box(
             Modifier
                 .fillMaxWidth()
@@ -213,36 +253,88 @@ fun Tela(grafo: Grafo) {
                 fontWeight = FontWeight.Bold
             )
 
-            SeletorDeLocal("De (onde você está)", grafo, origem) { definirOrigem(it) }
-            SeletorDeLocal("Para (sala procurada)", grafo, destino) { definirDestino(it) }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(checked = evitarEscadas, onCheckedChange = { evitarEscadas = it })
-                Spacer(Modifier.width(8.dp))
-                Text("Evitar escadas")
+            SeletorDeLocal("De (onde você está)", grafo, estado.origem) {
+                viewModel.definirOrigem(it)
+            }
+            SeletorDeLocal("Para (sala procurada)", grafo, estado.destino) {
+                viewModel.definirDestino(it)
             }
 
-            Button(
-                enabled = origem != null && destino != null,
-                onClick = {
-                    val o = origem
-                    val d = destino
-                    if (o != null && d != null) {
-                        val nova = grafo.rota(o.id, d.id, evitarEscadas)
-                        rota = nova
-                        progresso = 0.0
-                        modo = Modo.PARADO
-                        mensagem = when {
-                            nova != null -> null
-                            evitarEscadas -> "Não há caminho sem escadas até esse destino."
-                            else -> "Não encontrei um caminho."
-                        }
-                        if (nova != null) andar = nova.caminho.first().andar
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(
+                        checked = estado.config.evitarEscadas,
+                        onCheckedChange = { viewModel.definirEvitarEscadas(it) }
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("Evitar escadas")
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(
+                        checked = estado.config.debug,
+                        onCheckedChange = { viewModel.definirDebug(it) }
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("Debug")
+                }
+            }
+
+            if (estado.config.debug) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CheckboxDebug("Grafo", opcoesDebug.grafo) {
+                        opcoesDebug = opcoesDebug.copy(grafo = it)
+                    }
+                    CheckboxDebug("Rótulos", opcoesDebug.rotulos) {
+                        opcoesDebug = opcoesDebug.copy(rotulos = it)
+                    }
+                    CheckboxDebug("Toque", opcoesDebug.toque) {
+                        opcoesDebug = opcoesDebug.copy(toque = it)
+                    }
+                    CheckboxDebug("Calibrar", opcoesDebug.calibrar) {
+                        opcoesDebug = opcoesDebug.copy(calibrar = it)
                     }
                 }
-            ) { Text("Traçar rota") }
+            }
 
-            mensagem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            estado.aviso?.let { avisoTexto ->
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            avisoTexto,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = { viewModel.limparAviso() }) {
+                            Text("OK")
+                        }
+                    }
+                }
+            }
+
+            estado.mensagem?.let {
+                Text(it, color = MaterialTheme.colorScheme.error)
+            }
 
             if (r != null) {
                 val metros = r.distanciaM
@@ -252,36 +344,56 @@ fun Tela(grafo: Grafo) {
                     style = MaterialTheme.typography.titleSmall
                 )
 
-                // Controles da navegação ao vivo
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    if (modo == Modo.PARADO) {
-                        Button(onClick = {
-                            if (progresso >= r.distanciaM) progresso = 0.0
-                            modo = Modo.SIMULACAO
-                        }) { Text("▶ Simular caminhada") }
+                    if (estado.modo == Modo.PARADO) {
+                        Button(onClick = { viewModel.iniciarSimulacao() }) {
+                            Text("▶ Simular caminhada")
+                        }
                         OutlinedButton(onClick = { iniciarPassos() }) {
                             Text("Usar passos do celular")
                         }
                     } else {
-                        Button(onClick = { modo = Modo.PARADO }) { Text("Pausar") }
-                        if (modo == Modo.PASSOS) {
-                            OutlinedButton(onClick = {
-                                progresso = minOf(r.distanciaM, progresso + 5 * COMPRIMENTO_PASSO_M)
-                            }) { Text("+5 passos (teste)") }
+                        Button(onClick = { viewModel.pausar() }) { Text("Pausar") }
+                        if (estado.modo == Modo.PASSOS) {
+                            OutlinedButton(onClick = { aoDetectarPasso() }) {
+                                Text("+1 passo")
+                            }
+                            OutlinedButton(onClick = { viewModel.registrarPassos(5) }) {
+                                Text("+5 passos")
+                            }
                         }
                     }
-                    if (progresso > 0.0) {
-                        OutlinedButton(onClick = {
-                            progresso = 0.0
-                            modo = Modo.PARADO
-                        }) { Text("Reiniciar") }
+                    if (navegando) {
+                        OutlinedButton(
+                            onClick = {
+                                passosForaRumo = 0
+                                viewModel.mostrarMensagem(null)
+                                viewModel.recalcularDaPosicaoAtual("Rota recalculada da posição atual")
+                            }
+                        ) {
+                            Text("Recalcular daqui")
+                        }
+                    }
+                    if (progresso > 0.0 || navegando) {
+                        OutlinedButton(onClick = { viewModel.reiniciar() }) {
+                            Text("Reiniciar")
+                        }
                     }
                 }
 
-                // Cartão do passo atual
+                if (navegando) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = autoRecalcularDesvio,
+                            onCheckedChange = { autoRecalcularDesvio = it }
+                        )
+                        Text("Auto-recalcular se desviar na bússola", fontSize = 13.sp)
+                    }
+                }
+
                 if (navegando) {
                     val total = r.distanciaM
                     val fracao = if (total > 0) (progresso / total).toFloat().coerceIn(0f, 1f) else 1f
@@ -297,7 +409,7 @@ fun Tela(grafo: Grafo) {
                             if (passoAtual != null && passoAtual.fimM > progresso + 0.5) {
                                 Text("Faltam ${Math.round(passoAtual.fimM - progresso)} m neste passo")
                             }
-                            Text("Restam ${Math.round(total - progresso)} m no total")
+                            Text("Restam ${Math.round(estado.restanteM)} m no total")
                             Box(
                                 Modifier
                                     .fillMaxWidth()
@@ -315,8 +427,7 @@ fun Tela(grafo: Grafo) {
                     }
                 }
 
-                // Lista completa dos passos (o atual em negrito durante a navegação)
-                listaPassos.forEachIndexed { i, p ->
+                estado.passos.forEachIndexed { i, p ->
                     Text(
                         "${i + 1}. ${p.texto}",
                         fontWeight = if (navegando && p == passoAtual) FontWeight.Bold else FontWeight.Normal
@@ -324,9 +435,8 @@ fun Tela(grafo: Grafo) {
                 }
             }
 
-            // Seletor de andar
             Text(
-                grafo.nomeAndar(andar),
+                grafo.nomeAndar(estado.andarVisivel),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
@@ -335,15 +445,18 @@ fun Tela(grafo: Grafo) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 grafo.andares.forEach { a ->
-                    if (a.id == andar) {
-                        Button(onClick = { andar = a.id }) { Text(a.nome, maxLines = 1) }
+                    if (a.id == estado.andarVisivel) {
+                        Button(onClick = { viewModel.mostrarAndar(a.id) }) {
+                            Text(a.nome, maxLines = 1)
+                        }
                     } else {
-                        OutlinedButton(onClick = { andar = a.id }) { Text(a.nome, maxLines = 1) }
+                        OutlinedButton(onClick = { viewModel.mostrarAndar(a.id) }) {
+                            Text(a.nome, maxLines = 1)
+                        }
                     }
                 }
             }
 
-            // Escolha de pontos tocando no mapa
             if (!navegando) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -363,11 +476,14 @@ fun Tela(grafo: Grafo) {
             MapaAndar(
                 grafo = grafo,
                 rota = r,
-                andarId = andar,
-                posicao = if (navegando) posicao else null,
+                andarId = estado.andarVisivel,
+                posicao = if (navegando) estado.posicao else null,
                 seguir = navegando,
-                origemSel = origem,
-                destinoSel = destino,
+                origemSel = estado.origem,
+                destinoSel = estado.destino,
+                azimuteGraus = if (navegando) azimuteGraus else null,
+                debug = estado.config.debug,
+                opcoesDebug = opcoesDebug,
                 aoToque = if (navegando) null else tratarToque
             )
 
@@ -386,6 +502,21 @@ fun Tela(grafo: Grafo) {
                 color = Color.Gray
             )
         }
+    }
+}
+
+@Composable
+private fun CheckboxDebug(
+    rotulo: String,
+    marcado: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.clickable { onCheckedChange(!marcado) }
+    ) {
+        Checkbox(checked = marcado, onCheckedChange = onCheckedChange)
+        Text(rotulo, fontSize = 13.sp)
     }
 }
 
@@ -413,7 +544,6 @@ fun SeletorDeLocal(
     val sugestoes =
         if (selecionado == null && texto.isNotBlank()) grafo.buscarLocais(texto, 6) else emptyList()
 
-    // Quando o ponto é escolhido pelo mapa, o campo de texto acompanha.
     LaunchedEffect(selecionado) {
         if (selecionado != null) texto = selecionado.rotulo
     }
@@ -454,14 +584,6 @@ fun SeletorDeLocal(
     }
 }
 
-/**
- * Mapa de um andar, com zoom (pinça) e arrastar.
- * - No 2º pavimento usa a planta como fundo; nos demais, desenha os corredores do grafo.
- * - Sem navegação: mostra os pontos tocáveis (salas e entradas) e centraliza no início da rota.
- * - Durante a navegação: acompanha o marcador de posição.
- *
- * Transformação mundo -> tela: tela = origem + (metros - minimo) * s   (s em pixels por metro).
- */
 @Composable
 fun MapaAndar(
     grafo: Grafo,
@@ -471,6 +593,9 @@ fun MapaAndar(
     seguir: Boolean,
     origemSel: No?,
     destinoSel: No?,
+    azimuteGraus: Float? = null,
+    debug: Boolean = false,
+    opcoesDebug: OpcoesDebug = OpcoesDebug(),
     aoToque: ((No) -> Unit)?
 ) {
     val contexto = LocalContext.current
@@ -478,11 +603,15 @@ fun MapaAndar(
     val planta = remember { carregarPlanta(contexto) }
     val usaPlanta = planta != null && andarId == PLANTA_ANDAR
 
-    // Estado da "câmera" do mapa
-    var s by remember { mutableStateOf(1f) }
-    var ox by remember { mutableStateOf(0f) }
-    var oy by remember { mutableStateOf(0f) }
+    var escalaPxPorM by remember { mutableFloatStateOf(PLANTA_ESCALA_PX_POR_M) }
+    var x0Px by remember { mutableFloatStateOf(PLANTA_X0_PX) }
+    var y0Px by remember { mutableFloatStateOf(PLANTA_Y0_PX) }
+
+    var s by remember { mutableFloatStateOf(1f) }
+    var ox by remember { mutableFloatStateOf(0f) }
+    var oy by remember { mutableFloatStateOf(0f) }
     var tamanho by remember { mutableStateOf(IntSize.Zero) }
+    var ultimoToqueMundo by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     val aoToqueAtual by rememberUpdatedState(aoToque)
 
     val nosDoAndar = remember(andarId) { grafo.nos.values.filter { it.andar == andarId } }
@@ -494,19 +623,17 @@ fun MapaAndar(
         }
     }
 
-    // Pontos que o usuário pode escolher: salas e entradas/saídas.
     val selecionaveis = remember(andarId) {
         nosDoAndar.filter { it.tipo == "room" || it.tipo == "exit" }
     }
 
-    // Limites do mapa em metros: [minX, minY, maxX, maxY]
-    val limites = remember(andarId, usaPlanta) {
+    val limites = remember(andarId, usaPlanta, escalaPxPorM, x0Px, y0Px) {
         if (usaPlanta) {
             doubleArrayOf(
-                (-PLANTA_X0_PX / PLANTA_ESCALA_PX_POR_M).toDouble(),
-                (-PLANTA_Y0_PX / PLANTA_ESCALA_PX_POR_M).toDouble(),
-                ((PLANTA_LARGURA_PX - PLANTA_X0_PX) / PLANTA_ESCALA_PX_POR_M).toDouble(),
-                ((PLANTA_ALTURA_PX - PLANTA_Y0_PX) / PLANTA_ESCALA_PX_POR_M).toDouble()
+                (-x0Px / escalaPxPorM).toDouble(),
+                (-y0Px / escalaPxPorM).toDouble(),
+                ((PLANTA_LARGURA_PX - x0Px) / escalaPxPorM).toDouble(),
+                ((PLANTA_ALTURA_PX - y0Px) / escalaPxPorM).toDouble()
             )
         } else {
             doubleArrayOf(
@@ -539,7 +666,15 @@ fun MapaAndar(
         oy = tamanho.height / 2f - ((ym - minY) * novoS).toFloat()
     }
 
-    // Fora da navegação: centraliza no início da rota neste andar (ou mostra o andar inteiro).
+    fun imprimirCalibracao() {
+        android.util.Log.d(
+            "CalibracaoPlanta",
+            "PLANTA_ESCALA_PX_POR_M = ${"%.2f".format(escalaPxPorM)}f, " +
+                    "PLANTA_X0_PX = ${"%.1f".format(x0Px)}f, " +
+                    "PLANTA_Y0_PX = ${"%.1f".format(y0Px)}f"
+        )
+    }
+
     LaunchedEffect(andarId, rota, tamanho) {
         if (!seguir) {
             val primeiro = rota?.caminho?.firstOrNull { it.andar == andarId }
@@ -551,166 +686,301 @@ fun MapaAndar(
         }
     }
 
-    // Durante a navegação: mantém o marcador no centro da tela.
     LaunchedEffect(posicao, seguir) {
         if (seguir && posicao != null && posicao.andar == andarId) {
             centralizar(posicao.x, posicao.y, maxOf(s, 8f * densidade))
         }
     }
 
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(320.dp)
-            .clipToBounds()
-            .background(Color(0xFFF2F2F2))
-            .onSizeChanged { tamanho = it }
-            .pointerInput(Unit) {
-                detectTransformGestures { centroide, pan, zoom, _ ->
-                    val novoS = (s * zoom).coerceIn(2f, 60f * densidade)
-                    val f = novoS / s
-                    ox = centroide.x - (centroide.x - ox) * f + pan.x
-                    oy = centroide.y - (centroide.y - oy) * f + pan.y
-                    s = novoS
-                }
-            }
-            .pointerInput(andarId) {
-                detectTapGestures { toque ->
-                    // Converte o toque (pixels) para metros no mapa do prédio.
-                    val xm = minX + ((toque.x - ox) / s).toDouble()
-                    val ym = minY + ((toque.y - oy) / s).toDouble()
-                    val maisPerto = selecionaveis.minByOrNull { hypot(it.x - xm, it.y - ym) }
-                    if (maisPerto != null &&
-                        hypot(maisPerto.x - xm, maisPerto.y - ym) <= RAIO_TOQUE_M
-                    ) {
-                        aoToqueAtual?.invoke(maisPerto)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(340.dp)
+                .clipToBounds()
+                .background(Color(0xFFF2F2F2))
+                .onSizeChanged { tamanho = it }
+                .pointerInput(Unit) {
+                    detectTransformGestures { centroide, pan, zoom, _ ->
+                        val novoS = (s * zoom).coerceIn(2f, 60f * densidade)
+                        val f = novoS / s
+                        ox = centroide.x - (centroide.x - ox) * f + pan.x
+                        oy = centroide.y - (centroide.y - oy) * f + pan.y
+                        s = novoS
                     }
                 }
-            }
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            fun ponto(n: No) = Offset(
-                ox + ((n.x - minX) * s).toFloat(),
-                oy + ((n.y - minY) * s).toFloat()
-            )
-
-            // Planta de fundo (a imagem ocupa exatamente os limites do mapa)
-            if (usaPlanta && planta != null) {
-                drawImage(
-                    image = planta,
-                    dstOffset = IntOffset(ox.roundToInt(), oy.roundToInt()),
-                    dstSize = IntSize(
-                        ((maxX - minX) * s).roundToInt(),
-                        ((maxY - minY) * s).roundToInt()
-                    ),
-                    filterQuality = FilterQuality.Medium
-                )
-            } else {
-                // Sem planta: corredores, portas e conexões do andar
-                for (a in arestasDoAndar) {
-                    val n1 = grafo.nos.getValue(a.de)
-                    val n2 = grafo.nos.getValue(a.para)
-                    drawLine(Color(0xFFBDBDBD), ponto(n1), ponto(n2), strokeWidth = 2.dp.toPx())
-                }
-            }
-
-            // Escadas
-            for (n in nosDoAndar) {
-                if (n.tipo == "stairs") drawCircle(Color(0xFFFB8C00), 5.dp.toPx(), ponto(n))
-            }
-
-            // Pontos tocáveis (salas e entradas)
-            if (aoToque != null) {
-                for (n in selecionaveis) {
-                    drawCircle(Color(0xCC00838F), 4.dp.toPx(), ponto(n))
-                }
-            }
-
-            // Rota tracejada (com contorno branco para aparecer sobre a planta)
-            if (rota != null) {
-                val caminho = Path()
-                var continuando = false
-                for (i in 1 until rota.caminho.size) {
-                    val a = rota.caminho[i - 1]
-                    val b = rota.caminho[i]
-                    if (a.andar == andarId && b.andar == andarId) {
-                        if (!continuando) {
-                            val pa = ponto(a)
-                            caminho.moveTo(pa.x, pa.y)
+                .pointerInput(andarId, minX, minY, s, ox, oy) {
+                    detectTapGestures { toque ->
+                        val xm = minX + ((toque.x - ox) / s).toDouble()
+                        val ym = minY + ((toque.y - oy) / s).toDouble()
+                        ultimoToqueMundo = xm to ym
+                        val maisPerto = selecionaveis.minByOrNull { hypot(it.x - xm, it.y - ym) }
+                        if (maisPerto != null &&
+                            hypot(maisPerto.x - xm, maisPerto.y - ym) <= RAIO_TOQUE_M
+                        ) {
+                            aoToqueAtual?.invoke(maisPerto)
                         }
-                        val pb = ponto(b)
-                        caminho.lineTo(pb.x, pb.y)
-                        continuando = true
-                    } else {
-                        continuando = false
                     }
                 }
-                drawPath(
-                    path = caminho,
-                    color = Color.White,
-                    style = Stroke(
-                        width = 9.dp.toPx(),
-                        cap = StrokeCap.Round,
-                        join = StrokeJoin.Round
-                    )
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                fun ponto(n: No) = Offset(
+                    ox + ((n.x - minX) * s).toFloat(),
+                    oy + ((n.y - minY) * s).toFloat()
                 )
-                drawPath(
-                    path = caminho,
-                    color = CorPartida,
-                    style = Stroke(
-                        width = 5.dp.toPx(),
-                        cap = StrokeCap.Round,
-                        join = StrokeJoin.Round,
-                        pathEffect = PathEffect.dashPathEffect(
-                            floatArrayOf(5.dp.toPx() * 4f, 5.dp.toPx() * 2.5f)
+
+                if (usaPlanta && planta != null) {
+                    drawImage(
+                        image = planta,
+                        dstOffset = IntOffset(ox.roundToInt(), oy.roundToInt()),
+                        dstSize = IntSize(
+                            ((maxX - minX) * s).roundToInt(),
+                            ((maxY - minY) * s).roundToInt()
+                        ),
+                        filterQuality = FilterQuality.Medium
+                    )
+                } else {
+                    for (a in arestasDoAndar) {
+                        val n1 = grafo.nos.getValue(a.de)
+                        val n2 = grafo.nos.getValue(a.para)
+                        drawLine(Color(0xFFBDBDBD), ponto(n1), ponto(n2), strokeWidth = 2.dp.toPx())
+                    }
+                }
+
+                if (debug && opcoesDebug.grafo) {
+                    for (a in arestasDoAndar) {
+                        val n1 = grafo.nos.getValue(a.de)
+                        val n2 = grafo.nos.getValue(a.para)
+                        drawLine(Color(0x661565C0), ponto(n1), ponto(n2), strokeWidth = 1.5.dp.toPx())
+                    }
+                    for (n in nosDoAndar) {
+                        drawCircle(Color(0x991565C0), 2.5.dp.toPx(), ponto(n))
+                    }
+                }
+
+                if (debug && opcoesDebug.toque) {
+                    ultimoToqueMundo?.let { (tx, ty) ->
+                        val centroToque = Offset(
+                            ox + ((tx - minX) * s).toFloat(),
+                            oy + ((ty - minY) * s).toFloat()
+                        )
+                        drawCircle(
+                            color = Color(0x3300838F),
+                            radius = (RAIO_TOQUE_M * s).toFloat(),
+                            center = centroToque
+                        )
+                    }
+                }
+
+                for (n in nosDoAndar) {
+                    if (n.tipo == "stairs") {
+                        drawCircle(Color(0xFFFB8C00), 4.5.dp.toPx(), ponto(n))
+                    }
+                }
+
+                if (aoToque != null) {
+                    val zoomAlto = s >= 10f * densidade
+                    val raioPonto = if (zoomAlto) 4.5.dp.toPx() else 2.5.dp.toPx()
+                    val corPonto = if (zoomAlto) Color(0xDD00838F) else Color(0x8800838F)
+                    for (n in selecionaveis) {
+                        if (n.id != origemSel?.id && n.id != destinoSel?.id) {
+                            drawCircle(corPonto, raioPonto, ponto(n))
+                        }
+                    }
+                }
+
+                if (rota != null) {
+                    val caminho = Path()
+                    var continuando = false
+                    for (i in 1 until rota.caminho.size) {
+                        val a = rota.caminho[i - 1]
+                        val b = rota.caminho[i]
+                        if (a.andar == andarId && b.andar == andarId) {
+                            if (!continuando) {
+                                val pa = ponto(a)
+                                caminho.moveTo(pa.x, pa.y)
+                            }
+                            val pb = ponto(b)
+                            caminho.lineTo(pb.x, pb.y)
+                            continuando = true
+                        } else {
+                            continuando = false
+                        }
+                    }
+                    drawPath(
+                        path = caminho,
+                        color = Color.White,
+                        style = Stroke(
+                            width = 9.dp.toPx(),
+                            cap = StrokeCap.Round,
+                            join = StrokeJoin.Round
                         )
                     )
-                )
+                    drawPath(
+                        path = caminho,
+                        color = CorPartida,
+                        style = Stroke(
+                            width = 5.dp.toPx(),
+                            cap = StrokeCap.Round,
+                            join = StrokeJoin.Round,
+                            pathEffect = PathEffect.dashPathEffect(
+                                floatArrayOf(5.dp.toPx() * 4f, 5.dp.toPx() * 2.5f)
+                            )
+                        )
+                    )
+                }
+
+                if (origemSel != null && origemSel.andar == andarId) {
+                    drawCircle(Color.White, 12.dp.toPx(), ponto(origemSel))
+                    drawCircle(CorPartida, 9.dp.toPx(), ponto(origemSel))
+                    drawCircle(Color.White, 3.dp.toPx(), ponto(origemSel))
+                }
+                if (destinoSel != null && destinoSel.andar == andarId) {
+                    drawCircle(Color.White, 12.dp.toPx(), ponto(destinoSel))
+                    drawCircle(CorDestino, 9.dp.toPx(), ponto(destinoSel))
+                    drawCircle(Color.White, 3.dp.toPx(), ponto(destinoSel))
+                }
+
+                if (posicao != null && posicao.andar == andarId) {
+                    val centro = Offset(
+                        ox + ((posicao.x - minX) * s).toFloat(),
+                        oy + ((posicao.y - minY) * s).toFloat()
+                    )
+                    if (azimuteGraus != null) {
+                        val rad = Math.toRadians(azimuteGraus.toDouble())
+                        val dirX = sin(rad).toFloat()
+                        val dirY = (-cos(rad)).toFloat()
+                        val perpX = -dirY
+                        val perpY = dirX
+
+                        val ponta = Offset(
+                            centro.x + dirX * 18.dp.toPx(),
+                            centro.y + dirY * 18.dp.toPx()
+                        )
+                        val baseEsq = Offset(
+                            centro.x - dirX * 6.dp.toPx() + perpX * 8.dp.toPx(),
+                            centro.y - dirY * 6.dp.toPx() + perpY * 8.dp.toPx()
+                        )
+                        val baseDir = Offset(
+                            centro.x - dirX * 6.dp.toPx() - perpX * 8.dp.toPx(),
+                            centro.y - dirY * 6.dp.toPx() - perpY * 8.dp.toPx()
+                        )
+                        val cone = Path().apply {
+                            moveTo(ponta.x, ponta.y)
+                            lineTo(baseEsq.x, baseEsq.y)
+                            lineTo(baseDir.x, baseDir.y)
+                            close()
+                        }
+                        drawPath(cone, color = CorVoce.copy(alpha = 0.75f))
+                    }
+                    drawCircle(Color.White, 12.dp.toPx(), centro)
+                    drawCircle(CorVoce, 9.dp.toPx(), centro)
+                }
             }
 
-            // Partida (verde) e chegada (vermelho) escolhidas
+            if ((debug && opcoesDebug.rotulos) || s >= 14f * densidade) {
+                selecionaveis.forEach { n ->
+                    if (n.id != origemSel?.id && n.id != destinoSel?.id) {
+                        val px = ox + ((n.x - minX) * s).toFloat()
+                        val py = oy + ((n.y - minY) * s).toFloat()
+                        if (px in -80f..(tamanho.width + 80f) && py in -40f..(tamanho.height + 40f)) {
+                            Text(
+                                text = n.numero ?: n.nome,
+                                fontSize = 10.sp,
+                                color = Color(0xFF222222),
+                                maxLines = 1,
+                                modifier = Modifier
+                                    .offset {
+                                        IntOffset(
+                                            px.roundToInt() + 6.dp.roundToPx(),
+                                            py.roundToInt() - 16.dp.roundToPx()
+                                        )
+                                    }
+                                    .background(Color.White.copy(alpha = 0.8f))
+                                    .padding(horizontal = 3.dp, vertical = 1.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
             if (origemSel != null && origemSel.andar == andarId) {
-                drawCircle(Color.White, 12.dp.toPx(), ponto(origemSel))
-                drawCircle(CorPartida, 9.dp.toPx(), ponto(origemSel))
-                drawCircle(Color.White, 3.dp.toPx(), ponto(origemSel))
+                RotuloMarcador(
+                    "${origemSel.numero ?: origemSel.nome} • Partida",
+                    CorPartida,
+                    Offset(
+                        ox + ((origemSel.x - minX) * s).toFloat(),
+                        oy + ((origemSel.y - minY) * s).toFloat()
+                    )
+                )
             }
             if (destinoSel != null && destinoSel.andar == andarId) {
-                drawCircle(Color.White, 12.dp.toPx(), ponto(destinoSel))
-                drawCircle(CorDestino, 9.dp.toPx(), ponto(destinoSel))
-                drawCircle(Color.White, 3.dp.toPx(), ponto(destinoSel))
+                RotuloMarcador(
+                    "${destinoSel.numero ?: destinoSel.nome} • Destino",
+                    CorDestino,
+                    Offset(
+                        ox + ((destinoSel.x - minX) * s).toFloat(),
+                        oy + ((destinoSel.y - minY) * s).toFloat()
+                    )
+                )
             }
 
-            // Marcador da posição atual (navegação ao vivo)
-            if (posicao != null && posicao.andar == andarId) {
-                val centro = Offset(
-                    ox + ((posicao.x - minX) * s).toFloat(),
-                    oy + ((posicao.y - minY) * s).toFloat()
-                )
-                drawCircle(Color.White, 12.dp.toPx(), centro)
-                drawCircle(CorVoce, 9.dp.toPx(), centro)
+            Surface(
+                shape = CircleShape,
+                color = Color.White.copy(alpha = 0.92f),
+                tonalElevation = 2.dp,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(8.dp)
+                    .size(36.dp)
+                    .clickable {
+                        if (seguir && posicao != null && posicao.andar == andarId) {
+                            centralizar(posicao.x, posicao.y, maxOf(s, 10f * densidade))
+                        } else {
+                            ajustar()
+                        }
+                    }
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = if (seguir && posicao != null && posicao.andar == andarId) "◎" else "⛶",
+                        fontSize = 15.sp,
+                        color = CorPrincipal
+                    )
+                }
             }
         }
 
-        // Rótulos dos marcadores ("205 • Partida")
-        if (origemSel != null && origemSel.andar == andarId) {
-            RotuloMarcador(
-                "${origemSel.numero ?: origemSel.nome} • Partida",
-                CorPartida,
-                Offset(
-                    ox + ((origemSel.x - minX) * s).toFloat(),
-                    oy + ((origemSel.y - minY) * s).toFloat()
-                )
-            )
-        }
-        if (destinoSel != null && destinoSel.andar == andarId) {
-            RotuloMarcador(
-                "${destinoSel.numero ?: destinoSel.nome} • Destino",
-                CorDestino,
-                Offset(
-                    ox + ((destinoSel.x - minX) * s).toFloat(),
-                    oy + ((destinoSel.y - minY) * s).toFloat()
-                )
-            )
+        if (debug && opcoesDebug.calibrar && usaPlanta) {
+            Card(Modifier.fillMaxWidth()) {
+                Column(
+                    Modifier.padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        "Calibração planta: X0=${"%.1f".format(x0Px)} · Y0=${"%.1f".format(y0Px)} · Escala=${"%.2f".format(escalaPxPorM)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        OutlinedButton(onClick = { x0Px -= 5f; imprimirCalibracao() }) { Text("X0 -5") }
+                        OutlinedButton(onClick = { x0Px += 5f; imprimirCalibracao() }) { Text("X0 +5") }
+                        OutlinedButton(onClick = { y0Px -= 5f; imprimirCalibracao() }) { Text("Y0 -5") }
+                        OutlinedButton(onClick = { y0Px += 5f; imprimirCalibracao() }) { Text("Y0 +5") }
+                        OutlinedButton(onClick = { escalaPxPorM -= 0.2f; imprimirCalibracao() }) { Text("Esc -0.2") }
+                        OutlinedButton(onClick = { escalaPxPorM += 0.2f; imprimirCalibracao() }) { Text("Esc +0.2") }
+                        OutlinedButton(onClick = {
+                            escalaPxPorM = PLANTA_ESCALA_PX_POR_M
+                            x0Px = PLANTA_X0_PX
+                            y0Px = PLANTA_Y0_PX
+                            imprimirCalibracao()
+                        }) { Text("Reset") }
+                    }
+                }
+            }
         }
     }
 }
