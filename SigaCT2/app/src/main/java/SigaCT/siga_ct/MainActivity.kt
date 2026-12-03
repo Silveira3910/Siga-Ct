@@ -15,12 +15,16 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
@@ -39,6 +43,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
+import SigaCT.siga_ct.ui.theme.SigaCTTheme
+import SigaCT.siga_ct.ui.theme.Verde600
+import SigaCT.siga_ct.ui.theme.Verde900
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -73,8 +80,10 @@ class MainActivity : ComponentActivity() {
         )[NavegacaoViewModel::class.java]
 
         setContent {
-            MaterialTheme(colorScheme = lightColorScheme(primary = CorPrincipal)) {
-                Surface(Modifier.fillMaxSize()) { Tela(viewModel) }
+            SigaCTTheme {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    Tela(viewModel)
+                }
             }
         }
     }
@@ -224,105 +233,93 @@ fun Tela(viewModel: NavegacaoViewModel) {
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .background(CorPrincipal)
-                .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 14.dp)
-        ) {
-            Text(
-                "Mapa do CT - UFSM",
-                color = Color.White,
-                style = MaterialTheme.typography.titleLarge
-            )
-        }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        CabecalhoApp()
 
         Column(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text(
-                "Encontre um ambiente",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-
-            SeletorDeLocal("De (onde você está)", grafo, estado.origem) {
-                viewModel.definirOrigem(it)
-            }
-            SeletorDeLocal("Para (sala procurada)", grafo, estado.destino) {
-                viewModel.definirDestino(it)
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Switch(
-                        checked = estado.config.evitarEscadas,
-                        onCheckedChange = { viewModel.definirEvitarEscadas(it) }
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text("Evitar escadas")
+            // ---------- Busca ----------
+            CartaoSecao(titulo = "Encontre um ambiente") {
+                SeletorDeLocal("De (onde você está)", grafo, estado.origem, CorPartida) {
+                    viewModel.definirOrigem(it)
+                }
+                SeletorDeLocal("Para (sala procurada)", grafo, estado.destino, CorDestino) {
+                    viewModel.definirDestino(it)
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Switch(
-                        checked = estado.config.debug,
-                        onCheckedChange = { viewModel.definirDebug(it) }
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text("Debug")
-                }
-            }
-
-            if (estado.config.debug) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    CheckboxDebug("Grafo", opcoesDebug.grafo) {
-                        opcoesDebug = opcoesDebug.copy(grafo = it)
-                    }
-                    CheckboxDebug("Rótulos", opcoesDebug.rotulos) {
-                        opcoesDebug = opcoesDebug.copy(rotulos = it)
-                    }
-                    CheckboxDebug("Toque", opcoesDebug.toque) {
-                        opcoesDebug = opcoesDebug.copy(toque = it)
-                    }
-                    CheckboxDebug("Calibrar", opcoesDebug.calibrar) {
-                        opcoesDebug = opcoesDebug.copy(calibrar = it)
+                    OpcaoComSwitch(
+                        texto = "Evitar escadas",
+                        marcado = estado.config.evitarEscadas,
+                        modifier = Modifier.weight(1f),
+                        aoMudar = { viewModel.definirEvitarEscadas(it) }
+                    )
+                    OpcaoComSwitch(
+                        texto = "Debug",
+                        marcado = estado.config.debug,
+                        modifier = Modifier.weight(1f),
+                        aoMudar = { viewModel.definirDebug(it) }
+                    )
+                }
+
+                if (estado.config.debug) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CheckboxDebug("Grafo", opcoesDebug.grafo) {
+                            opcoesDebug = opcoesDebug.copy(grafo = it)
+                        }
+                        CheckboxDebug("Rótulos", opcoesDebug.rotulos) {
+                            opcoesDebug = opcoesDebug.copy(rotulos = it)
+                        }
+                        CheckboxDebug("Toque", opcoesDebug.toque) {
+                            opcoesDebug = opcoesDebug.copy(toque = it)
+                        }
+                        CheckboxDebug("Calibrar", opcoesDebug.calibrar) {
+                            opcoesDebug = opcoesDebug.copy(calibrar = it)
+                        }
                     }
                 }
             }
 
+            // ---------- Avisos ----------
             estado.aviso?.let { avisoTexto ->
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer
-                    ),
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = Color(0xFFFFF4D6),
+                    border = BorderStroke(1.dp, Color(0xFFF2D58A)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                            .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
+                        Text("ℹ️", fontSize = 16.sp)
+                        Spacer(Modifier.width(10.dp))
                         Text(
                             avisoTexto,
                             style = MaterialTheme.typography.bodyMedium,
+                            color = Color(0xFF4A3B00),
                             modifier = Modifier.weight(1f)
                         )
                         TextButton(onClick = { viewModel.limparAviso() }) {
@@ -333,175 +330,396 @@ fun Tela(viewModel: NavegacaoViewModel) {
             }
 
             estado.mensagem?.let {
-                Text(it, color = MaterialTheme.colorScheme.error)
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = Color(0xFFFDECEA),
+                    border = BorderStroke(1.dp, Color(0xFFF3C4BF)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(14.dp)
+                    )
+                }
             }
 
+            // ---------- Rota ----------
             if (r != null) {
                 val metros = r.distanciaM
                 val minutos = maxOf(1L, Math.round(metros / 70.0))
-                Text(
-                    "${Math.round(metros)} m · ~$minutos min",
-                    style = MaterialTheme.typography.titleSmall
-                )
 
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    if (estado.modo == Modo.PARADO) {
-                        Button(onClick = { viewModel.iniciarSimulacao() }) {
-                            Text("▶ Simular caminhada")
-                        }
-                        OutlinedButton(onClick = { iniciarPassos() }) {
-                            Text("Usar passos do celular")
-                        }
-                    } else {
-                        Button(onClick = { viewModel.pausar() }) { Text("Pausar") }
-                        if (estado.modo == Modo.PASSOS) {
-                            OutlinedButton(onClick = { aoDetectarPasso() }) {
-                                Text("+1 passo")
-                            }
-                            OutlinedButton(onClick = { viewModel.registrarPassos(5) }) {
-                                Text("+5 passos")
-                            }
+                CartaoSecao(titulo = "Sua rota") {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            "${Math.round(metros)} m",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Text(
+                                "~$minutos min",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                            )
                         }
                     }
-                    if (navegando) {
-                        OutlinedButton(
-                            onClick = {
+
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (estado.modo == Modo.PARADO) {
+                            BotaoPrincipal("▶ Simular caminhada") { viewModel.iniciarSimulacao() }
+                            BotaoSecundario("Usar passos do celular") { iniciarPassos() }
+                        } else {
+                            BotaoPrincipal("Pausar") { viewModel.pausar() }
+                            if (estado.modo == Modo.PASSOS) {
+                                BotaoSecundario("+1 passo") { aoDetectarPasso() }
+                                BotaoSecundario("+5 passos") { viewModel.registrarPassos(5) }
+                            }
+                        }
+                        if (navegando) {
+                            BotaoSecundario("Recalcular daqui") {
                                 passosForaRumo = 0
                                 viewModel.mostrarMensagem(null)
                                 viewModel.recalcularDaPosicaoAtual("Rota recalculada da posição atual")
                             }
-                        ) {
-                            Text("Recalcular daqui")
+                        }
+                        if (progresso > 0.0 || navegando) {
+                            BotaoSecundario("Reiniciar") { viewModel.reiniciar() }
                         }
                     }
-                    if (progresso > 0.0 || navegando) {
-                        OutlinedButton(onClick = { viewModel.reiniciar() }) {
-                            Text("Reiniciar")
-                        }
-                    }
-                }
 
-                if (navegando) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
-                            checked = autoRecalcularDesvio,
-                            onCheckedChange = { autoRecalcularDesvio = it }
-                        )
-                        Text("Auto-recalcular se desviar na bússola", fontSize = 13.sp)
+                    if (navegando) {
+                        CheckboxDebug(
+                            "Auto-recalcular se desviar na bússola",
+                            autoRecalcularDesvio
+                        ) { autoRecalcularDesvio = it }
                     }
                 }
 
                 if (navegando) {
                     val total = r.distanciaM
                     val fracao = if (total > 0) (progresso / total).toFloat().coerceIn(0f, 1f) else 1f
-                    Card(Modifier.fillMaxWidth()) {
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.primary,
+                        shadowElevation = 3.dp,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Column(
-                            Modifier.padding(16.dp),
+                            Modifier.padding(18.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
+                                "AGORA",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White.copy(alpha = 0.7f),
+                                letterSpacing = 1.5.sp
+                            )
+                            Text(
                                 passoAtual?.texto ?: "",
-                                style = MaterialTheme.typography.titleLarge
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Color.White
                             )
                             if (passoAtual != null && passoAtual.fimM > progresso + 0.5) {
-                                Text("Faltam ${Math.round(passoAtual.fimM - progresso)} m neste passo")
+                                Text(
+                                    "Faltam ${Math.round(passoAtual.fimM - progresso)} m neste passo",
+                                    color = Color.White.copy(alpha = 0.9f)
+                                )
                             }
-                            Text("Restam ${Math.round(estado.restanteM)} m no total")
+                            Text(
+                                "Restam ${Math.round(estado.restanteM)} m no total",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.White.copy(alpha = 0.85f)
+                            )
+                            Spacer(Modifier.height(2.dp))
                             Box(
                                 Modifier
                                     .fillMaxWidth()
                                     .height(8.dp)
-                                    .background(Color(0xFFE0E0E0))
+                                    .clip(CircleShape)
+                                    .background(Color.White.copy(alpha = 0.25f))
                             ) {
                                 Box(
                                     Modifier
                                         .fillMaxWidth(fracao)
                                         .fillMaxHeight()
-                                        .background(CorPartida)
+                                        .clip(CircleShape)
+                                        .background(Color.White)
                                 )
                             }
                         }
                     }
                 }
 
-                estado.passos.forEachIndexed { i, p ->
-                    Text(
-                        "${i + 1}. ${p.texto}",
-                        fontWeight = if (navegando && p == passoAtual) FontWeight.Bold else FontWeight.Normal
-                    )
-                }
-            }
-
-            Text(
-                grafo.nomeAndar(estado.andarVisivel),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                grafo.andares.forEach { a ->
-                    if (a.id == estado.andarVisivel) {
-                        Button(onClick = { viewModel.mostrarAndar(a.id) }) {
-                            Text(a.nome, maxLines = 1)
-                        }
-                    } else {
-                        OutlinedButton(onClick = { viewModel.mostrarAndar(a.id) }) {
-                            Text(a.nome, maxLines = 1)
+                if (estado.passos.isNotEmpty()) {
+                    CartaoSecao(titulo = "Passo a passo") {
+                        estado.passos.forEachIndexed { i, p ->
+                            val atual = navegando && p == passoAtual
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.small)
+                                    .background(
+                                        if (atual) MaterialTheme.colorScheme.primaryContainer
+                                        else Color.Transparent
+                                    )
+                                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.Top,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(26.dp)
+                                        .background(
+                                            if (atual) MaterialTheme.colorScheme.primary
+                                            else MaterialTheme.colorScheme.surfaceVariant,
+                                            CircleShape
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        "${i + 1}",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (atual) Color.White
+                                        else MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                Text(
+                                    p.texto,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = if (atual) FontWeight.Bold else FontWeight.Normal,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(top = 3.dp)
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            if (!navegando) {
+            // ---------- Mapa ----------
+            CartaoSecao(titulo = grafo.nomeAndar(estado.andarVisivel)) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Tocar no mapa define:")
-                    if (escolhendo == Escolha.PARTIDA) {
-                        Button(onClick = { escolhendo = Escolha.PARTIDA }) { Text("Partida") }
-                        OutlinedButton(onClick = { escolhendo = Escolha.CHEGADA }) { Text("Chegada") }
-                    } else {
-                        OutlinedButton(onClick = { escolhendo = Escolha.PARTIDA }) { Text("Partida") }
-                        Button(onClick = { escolhendo = Escolha.CHEGADA }) { Text("Chegada") }
+                    grafo.andares.forEach { a ->
+                        ChipOpcao(a.nome, a.id == estado.andarVisivel) {
+                            viewModel.mostrarAndar(a.id)
+                        }
                     }
                 }
+
+                if (!navegando) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            "Tocar no mapa define:",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        ChipOpcao("Partida", escolhendo == Escolha.PARTIDA) {
+                            escolhendo = Escolha.PARTIDA
+                        }
+                        ChipOpcao("Chegada", escolhendo == Escolha.CHEGADA) {
+                            escolhendo = Escolha.CHEGADA
+                        }
+                    }
+                }
+
+                MapaAndar(
+                    grafo = grafo,
+                    rota = r,
+                    andarId = estado.andarVisivel,
+                    posicao = if (navegando) estado.posicao else null,
+                    seguir = navegando,
+                    origemSel = estado.origem,
+                    destinoSel = estado.destino,
+                    azimuteGraus = if (navegando) azimuteGraus else null,
+                    debug = estado.config.debug,
+                    opcoesDebug = opcoesDebug,
+                    aoToque = if (navegando) null else tratarToque
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ItemLegenda(CorPartida, "Partida")
+                    ItemLegenda(CorDestino, "Destino")
+                    ItemLegenda(CorVoce, "Você")
+                }
+                Text(
+                    "Use dois dedos para dar zoom e um dedo para mover o mapa. " +
+                            "Para rolar a página, deslize fora do mapa.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
-            MapaAndar(
-                grafo = grafo,
-                rota = r,
-                andarId = estado.andarVisivel,
-                posicao = if (navegando) estado.posicao else null,
-                seguir = navegando,
-                origemSel = estado.origem,
-                destinoSel = estado.destino,
-                azimuteGraus = if (navegando) azimuteGraus else null,
-                debug = estado.config.debug,
-                opcoesDebug = opcoesDebug,
-                aoToque = if (navegando) null else tratarToque
+            Spacer(Modifier.navigationBarsPadding())
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Componentes visuais
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun CabecalhoApp() {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(Verde900, CorPrincipal, Verde600)
+                )
             )
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                ItemLegenda(CorPartida, "Partida")
-                ItemLegenda(CorDestino, "Destino")
-                ItemLegenda(CorVoce, "Você")
-            }
+    ) {
+        Column(
+            Modifier
+                .statusBarsPadding()
+                .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
             Text(
-                "Use dois dedos para dar zoom e um dedo para mover o mapa. " +
-                        "Para rolar a página, deslize fora do mapa.",
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.Gray
+                "SIGA-CT",
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = 0.7f),
+                letterSpacing = 2.sp
+            )
+            Text(
+                "Mapa do CT - UFSM",
+                color = Color.White,
+                style = MaterialTheme.typography.headlineSmall
+            )
+            Text(
+                "Encontre salas e laboratórios e siga o caminho",
+                color = Color.White.copy(alpha = 0.85f),
+                style = MaterialTheme.typography.bodyMedium
             )
         }
+    }
+}
+
+@Composable
+private fun CartaoSecao(
+    titulo: String,
+    conteudo: @Composable ColumnScope.() -> Unit
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+        shadowElevation = 1.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                titulo,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            conteudo()
+        }
+    }
+}
+
+@Composable
+private fun OpcaoComSwitch(
+    texto: String,
+    marcado: Boolean,
+    modifier: Modifier = Modifier,
+    aoMudar: (Boolean) -> Unit
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = if (marcado) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surfaceVariant,
+        onClick = { aoMudar(!marcado) },
+        modifier = modifier
+    ) {
+        Row(
+            Modifier.padding(start = 12.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                texto,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            Switch(
+                checked = marcado,
+                onCheckedChange = aoMudar,
+                modifier = Modifier.scale(0.8f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChipOpcao(texto: String, selecionado: Boolean, aoClicar: () -> Unit) {
+    Surface(
+        shape = CircleShape,
+        color = if (selecionado) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.surface,
+        border = if (selecionado) null
+        else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        onClick = aoClicar
+    ) {
+        Text(
+            texto,
+            maxLines = 1,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selecionado) Color.White else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+        )
+    }
+}
+
+@Composable
+private fun BotaoPrincipal(texto: String, aoClicar: () -> Unit) {
+    Button(
+        onClick = aoClicar,
+        shape = RoundedCornerShape(14.dp),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp)
+    ) {
+        Text(texto, maxLines = 1)
+    }
+}
+
+@Composable
+private fun BotaoSecundario(texto: String, aoClicar: () -> Unit) {
+    OutlinedButton(
+        onClick = aoClicar,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+    ) {
+        Text(texto, maxLines = 1)
     }
 }
 
@@ -513,23 +731,39 @@ private fun CheckboxDebug(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.clickable { onCheckedChange(!marcado) }
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.small)
+            .clickable { onCheckedChange(!marcado) }
+            .padding(end = 8.dp)
     ) {
         Checkbox(checked = marcado, onCheckedChange = onCheckedChange)
-        Text(rotulo, fontSize = 13.sp)
+        Text(
+            rotulo,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
 @Composable
 fun ItemLegenda(cor: Color, texto: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
+            .padding(horizontal = 10.dp, vertical = 5.dp)
+    ) {
         Box(
             Modifier
-                .size(12.dp)
+                .size(10.dp)
                 .background(cor, CircleShape)
         )
         Spacer(Modifier.width(6.dp))
-        Text(texto, fontSize = 12.sp)
+        Text(
+            texto,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
@@ -538,6 +772,7 @@ fun SeletorDeLocal(
     rotulo: String,
     grafo: Grafo,
     selecionado: No?,
+    corMarcador: Color = CorPrincipal,
     aoSelecionar: (No?) -> Unit
 ) {
     var texto by remember { mutableStateOf("") }
@@ -548,7 +783,7 @@ fun SeletorDeLocal(
         if (selecionado != null) texto = selecionado.rotulo
     }
 
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         OutlinedTextField(
             value = texto,
             onValueChange = {
@@ -557,29 +792,74 @@ fun SeletorDeLocal(
             },
             label = { Text(rotulo) },
             placeholder = { Text("Número, sala ou laboratório...") },
+            leadingIcon = {
+                Box(
+                    Modifier
+                        .size(12.dp)
+                        .background(corMarcador, CircleShape)
+                )
+            },
             singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface
+            ),
             modifier = Modifier.fillMaxWidth()
         )
         if (selecionado == null && texto.isNotBlank() && sugestoes.isEmpty()) {
             Text(
                 "Nenhum ambiente encontrado. Confira o número ou o nome.",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.Gray,
-                modifier = Modifier.padding(8.dp)
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 8.dp)
             )
         }
-        sugestoes.forEach { no ->
-            val icone = if (no.rotulo.contains("LAB", ignoreCase = true)) "🔬" else "📍"
-            Text(
-                text = "$icone  ${no.rotulo}  ·  ${grafo.nomeAndar(no.andar)}",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        texto = no.rotulo
-                        aoSelecionar(no)
+        if (sugestoes.isNotEmpty()) {
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shadowElevation = 2.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column {
+                    sugestoes.forEachIndexed { i, no ->
+                        val icone = if (no.rotulo.contains("LAB", ignoreCase = true)) "🔬" else "📍"
+                        if (i > 0) {
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                            )
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    texto = no.rotulo
+                                    aoSelecionar(no)
+                                }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(icone, fontSize = 16.sp)
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    no.rotulo,
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                                Text(
+                                    grafo.nomeAndar(no.andar),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
-                    .padding(12.dp)
-            )
+                }
+            }
         }
     }
 }
@@ -696,8 +976,9 @@ fun MapaAndar(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(340.dp)
-                .clipToBounds()
+                .height(360.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .border(1.dp, Color(0xFFD5DEDB), RoundedCornerShape(16.dp))
                 .background(Color(0xFFF2F2F2))
                 .onSizeChanged { tamanho = it }
                 .pointerInput(Unit) {
@@ -896,8 +1177,8 @@ fun MapaAndar(
                                             py.roundToInt() - 16.dp.roundToPx()
                                         )
                                     }
-                                    .background(Color.White.copy(alpha = 0.8f))
-                                    .padding(horizontal = 3.dp, vertical = 1.dp)
+                                    .background(Color.White.copy(alpha = 0.85f), RoundedCornerShape(4.dp))
+                                    .padding(horizontal = 4.dp, vertical = 1.dp)
                             )
                         }
                     }
@@ -927,8 +1208,8 @@ fun MapaAndar(
 
             Surface(
                 shape = CircleShape,
-                color = Color.White.copy(alpha = 0.92f),
-                tonalElevation = 2.dp,
+                color = Color.White.copy(alpha = 0.95f),
+                shadowElevation = 4.dp,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(8.dp)
@@ -952,7 +1233,13 @@ fun MapaAndar(
         }
 
         if (debug && opcoesDebug.calibrar && usaPlanta) {
-            Card(Modifier.fillMaxWidth()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
                 Column(
                     Modifier.padding(10.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1000,7 +1287,8 @@ private fun RotuloMarcador(texto: String, cor: Color, ponto: Offset) {
                     ponto.y.roundToInt() - 34.dp.roundToPx()
                 )
             }
-            .background(Color.White.copy(alpha = 0.9f))
-            .padding(horizontal = 4.dp, vertical = 1.dp)
+            .background(Color.White.copy(alpha = 0.95f), RoundedCornerShape(6.dp))
+            .border(1.dp, cor.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
+            .padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }

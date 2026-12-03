@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.SigaCT" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.SigaCT" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFF3F6F5</item>
+        <item name="android:statusBarColor">#FF006B5B</item>
+        <item name="android:navigationBarColor">#FFF3F6F5</item>
+    </style>
 </resources>
