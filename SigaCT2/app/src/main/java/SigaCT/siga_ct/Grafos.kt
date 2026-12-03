@@ -2,6 +2,7 @@ package SigaCT.siga_ct
 
 import java.text.Normalizer
 import java.util.PriorityQueue
+import kotlin.math.sqrt
 
 data class Andar(val id: String, val nome: String, val z: Double, val pai: String?)
 
@@ -26,7 +27,7 @@ data class Aresta(
     val escada: Boolean
 )
 
-/** pesos[i] é a distância entre caminho[i] e caminho é [i + 1]. */
+/** pesos[i] é a distância entre caminho[i] e caminho[i + 1]. */
 data class Rota(val caminho: List<No>, val pesos: List<Double>) {
     val distanciaM: Double get() = pesos.sum()
 }
@@ -82,23 +83,55 @@ class Grafo(
             .map { it.second }
     }
 
-    /** Dijkstra. Retorna null se não tem. */
-    fun rota(origemId: String, destinoId: String, evitarEscadas: Boolean = false): Rota? {
+    /**
+     * Para quem diz que está "perto da sala X": começa pela porta X no corredor (se existir),
+     * porque a pessoa está do lado de fora, não no meio da sala.
+     */
+    fun pontoPerto(no: No): No {
+        if (no.tipo != "room" || no.numero.isNullOrBlank()) return no
+        return nos["${no.andar}-P${no.numero}"] ?: no
+    }
+
+    /**
+     * A* (ou Dijkstra, com aEstrela = false). Retorna null se não tem.
+     *
+     * No A* a fila é ordenada por (distância andada + distância em linha reta até o destino).
+     * Nenhuma aresta do JSON é menor que a reta entre as pontas, então a estimativa nunca passa
+     * do valor real e a rota sai igual à do Dijkstra, só que visitando menos nós.
+     */
+    fun rota(
+        origemId: String,
+        destinoId: String,
+        evitarEscadas: Boolean = false,
+        aEstrela: Boolean = true
+    ): Rota? {
         val origem = nos[origemId] ?: return null
-        if (!nos.containsKey(destinoId)) return null
+        val destino = nos[destinoId] ?: return null
         if (origemId == destinoId) return Rota(listOf(origem), emptyList())
+
+        // Linha reta (3D) até o destino. Com aEstrela = false fica 0 e vira o Dijkstra.
+        fun estimativa(id: String): Double {
+            if (!aEstrela) return 0.0
+            val n = nos.getValue(id)
+            val dx = n.x - destino.x
+            val dy = n.y - destino.y
+            val dz = n.z - destino.z
+            return sqrt(dx * dx + dy * dy + dz * dz)
+        }
 
         val dist = HashMap<String, Double>()
         val anterior = HashMap<String, String>()
         val pesoDaAresta = HashMap<String, Double>()
+        // (id, prioridade). No Dijkstra a prioridade é a própria distância.
         val fila = PriorityQueue<Pair<String, Double>>(compareBy<Pair<String, Double>> { it.second })
 
         dist[origemId] = 0.0
-        fila.add(origemId to 0.0)
+        fila.add(origemId to estimativa(origemId))
 
         while (fila.isNotEmpty()) {
-            val (u, d) = fila.poll()!!
-            if (d > (dist[u] ?: Double.MAX_VALUE)) continue // entrada velha da fila
+            val (u, prioridade) = fila.poll()!!
+            val d = dist.getValue(u)
+            if (prioridade > d + estimativa(u) + 1e-9) continue // entrada velha da fila
             if (u == destinoId) break
             for (v in vizinhos[u].orEmpty()) {
                 if (evitarEscadas && v.escada) continue
@@ -107,7 +140,7 @@ class Grafo(
                     dist[v.id] = nd
                     anterior[v.id] = u
                     pesoDaAresta[v.id] = v.peso
-                    fila.add(v.id to nd)
+                    fila.add(v.id to nd + estimativa(v.id))
                 }
             }
         }

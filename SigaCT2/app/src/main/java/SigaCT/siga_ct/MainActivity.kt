@@ -79,11 +79,15 @@ fun Tela(grafo: Grafo) {
     var modo by remember { mutableStateOf(Modo.PARADO) }
     var progresso by remember { mutableStateOf(0.0) }
 
+    // "Saí da rota": a navegação pausa até a pessoa dizer onde está; daí a rota é refeita.
+    var corrigindo by remember { mutableStateOf(false) }
+    var modoAntes by remember { mutableStateOf(Modo.PARADO) }
+
     val r = rota
     val listaPassos = remember(r) { if (r != null) grafo.gerarPassos(r) else emptyList() }
     val posicao = r?.posicaoEm(progresso)
     val passoAtual = listaPassos.lastOrNull { it.inicioM <= progresso + 1e-6 }
-    val navegando = r != null && (modo != Modo.PARADO || progresso > 0.0)
+    val navegando = r != null && (modo != Modo.PARADO || progresso > 0.0 || corrigindo)
 
     val sensorDisponivel = remember {
         val sm = contexto.getSystemService(Context.SENSOR_SERVICE) as SensorManager
@@ -96,6 +100,7 @@ fun Tela(grafo: Grafo) {
         progresso = 0.0
         modo = Modo.PARADO
         mensagem = null
+        corrigindo = false
     }
 
     fun definirOrigem(no: No?) {
@@ -116,6 +121,31 @@ fun Tela(grafo: Grafo) {
             definirDestino(no)
         }
     }
+
+    // Refaz a rota a partir de onde a pessoa disse que está, mantendo o mesmo destino.
+    fun recalcularDe(no: No) {
+        val d = destino ?: return
+        val partida = grafo.pontoPerto(no)
+        val nova = grafo.rota(partida.id, d.id, evitarEscadas)
+        corrigindo = false
+        if (nova == null) {
+            mensagem = if (evitarEscadas) {
+                "Não há caminho sem escadas a partir daí."
+            } else {
+                "Não encontrei um caminho a partir daí."
+            }
+            modo = modoAntes
+            return
+        }
+        origem = partida
+        rota = nova
+        progresso = 0.0
+        mensagem = null
+        andar = partida.andar
+        modo = modoAntes
+    }
+
+    val tocarOndeEstou: (No) -> Unit = { no -> recalcularDe(no) }
 
     val pedirPermissao = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -252,37 +282,73 @@ fun Tela(grafo: Grafo) {
                     style = MaterialTheme.typography.titleSmall
                 )
 
-                // Controles da navegação ao vivo
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    if (modo == Modo.PARADO) {
-                        Button(onClick = {
-                            if (progresso >= r.distanciaM) progresso = 0.0
-                            modo = Modo.SIMULACAO
-                        }) { Text("▶ Simular caminhada") }
-                        OutlinedButton(onClick = { iniciarPassos() }) {
-                            Text("Usar passos do celular")
-                        }
-                    } else {
-                        Button(onClick = { modo = Modo.PARADO }) { Text("Pausar") }
-                        if (modo == Modo.PASSOS) {
+                if (corrigindo) {
+                    // Saiu da rota: pergunta onde a pessoa está
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(
+                            Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                "Onde você está agora?",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "Digite o número da porta mais perto de você " +
+                                        "ou toque no mapa onde você está.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.Gray
+                            )
+                            SeletorDeLocal("Estou perto de", grafo, null) { no ->
+                                if (no != null) recalcularDe(no)
+                            }
                             OutlinedButton(onClick = {
-                                progresso = minOf(r.distanciaM, progresso + 5 * COMPRIMENTO_PASSO_M)
-                            }) { Text("+5 passos (teste)") }
+                                corrigindo = false
+                                modo = modoAntes
+                            }) { Text("Cancelar") }
                         }
                     }
-                    if (progresso > 0.0) {
-                        OutlinedButton(onClick = {
-                            progresso = 0.0
-                            modo = Modo.PARADO
-                        }) { Text("Reiniciar") }
+                } else {
+                    // Controles da navegação ao vivo
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (modo == Modo.PARADO) {
+                            Button(onClick = {
+                                if (progresso >= r.distanciaM) progresso = 0.0
+                                modo = Modo.SIMULACAO
+                            }) { Text("▶ Simular caminhada") }
+                            OutlinedButton(onClick = { iniciarPassos() }) {
+                                Text("Usar passos do celular")
+                            }
+                        } else {
+                            Button(onClick = { modo = Modo.PARADO }) { Text("Pausar") }
+                            if (modo == Modo.PASSOS) {
+                                OutlinedButton(onClick = {
+                                    progresso = minOf(r.distanciaM, progresso + 5 * COMPRIMENTO_PASSO_M)
+                                }) { Text("+5 passos (teste)") }
+                            }
+                        }
+                        if (navegando) {
+                            OutlinedButton(onClick = {
+                                modoAntes = modo
+                                modo = Modo.PARADO
+                                corrigindo = true
+                            }) { Text("Saí da rota") }
+                        }
+                        if (progresso > 0.0) {
+                            OutlinedButton(onClick = {
+                                progresso = 0.0
+                                modo = Modo.PARADO
+                            }) { Text("Reiniciar") }
+                        }
                     }
                 }
 
                 // Cartão do passo atual
-                if (navegando) {
+                if (navegando && !corrigindo) {
                     val total = r.distanciaM
                     val fracao = if (total > 0) (progresso / total).toFloat().coerceIn(0f, 1f) else 1f
                     Card(Modifier.fillMaxWidth()) {
@@ -344,7 +410,12 @@ fun Tela(grafo: Grafo) {
             }
 
             // Escolha de pontos tocando no mapa
-            if (!navegando) {
+            if (corrigindo) {
+                Text(
+                    "Toque no mapa onde você está (salas, portas ou escadas).",
+                    fontWeight = FontWeight.SemiBold
+                )
+            } else if (!navegando) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -365,10 +436,15 @@ fun Tela(grafo: Grafo) {
                 rota = r,
                 andarId = andar,
                 posicao = if (navegando) posicao else null,
-                seguir = navegando,
+                seguir = navegando && !corrigindo,
                 origemSel = origem,
                 destinoSel = destino,
-                aoToque = if (navegando) null else tratarToque
+                aoToque = when {
+                    corrigindo -> tocarOndeEstou
+                    navegando -> null
+                    else -> tratarToque
+                },
+                incluirPortas = corrigindo
             )
 
             Row(
@@ -456,9 +532,11 @@ fun SeletorDeLocal(
 
 /**
  * Mapa de um andar, com zoom (pinça) e arrastar.
- * - No 2º pavimento usa a planta como fundo; nos demais, desenha os corredores do grafo.
+ * - Usa a planta do andar como fundo (mezaninos usam a do andar de baixo); sem planta,
+ *   desenha os corredores do grafo.
  * - Sem navegação: mostra os pontos tocáveis (salas e entradas) e centraliza no início da rota.
  * - Durante a navegação: acompanha o marcador de posição.
+ * - Com [incluirPortas] (quando a pessoa saiu da rota), portas e escadas também podem ser tocadas.
  *
  * Transformação mundo -> tela: tela = origem + (metros - minimo) * s   (s em pixels por metro).
  */
@@ -471,12 +549,14 @@ fun MapaAndar(
     seguir: Boolean,
     origemSel: No?,
     destinoSel: No?,
-    aoToque: ((No) -> Unit)?
+    aoToque: ((No) -> Unit)?,
+    incluirPortas: Boolean = false
 ) {
     val contexto = LocalContext.current
     val densidade = LocalDensity.current.density
-    val planta = remember { carregarPlanta(contexto) }
-    val usaPlanta = planta != null && andarId == PLANTA_ANDAR
+    val infoPlanta = remember(andarId) { plantaDoAndar(grafo, andarId) }
+    val planta = remember(infoPlanta) { infoPlanta?.let { carregarPlanta(contexto, it) } }
+    val usaPlanta = infoPlanta != null && planta != null
 
     // Estado da "câmera" do mapa
     var s by remember { mutableStateOf(1f) }
@@ -494,19 +574,23 @@ fun MapaAndar(
         }
     }
 
-    // Pontos que o usuário pode escolher: salas e entradas/saídas.
-    val selecionaveis = remember(andarId) {
-        nosDoAndar.filter { it.tipo == "room" || it.tipo == "exit" }
+    // Pontos que o usuário pode escolher: salas e entradas/saídas (+ portas e escadas).
+    val selecionaveis = remember(andarId, incluirPortas) {
+        nosDoAndar.filter {
+            it.tipo == "room" || it.tipo == "exit" ||
+                    (incluirPortas && (it.tipo == "door" || it.tipo == "stairs"))
+        }
     }
 
     // Limites do mapa em metros: [minX, minY, maxX, maxY]
     val limites = remember(andarId, usaPlanta) {
-        if (usaPlanta) {
+        val p = infoPlanta
+        if (usaPlanta && p != null) {
             doubleArrayOf(
-                (-PLANTA_X0_PX / PLANTA_ESCALA_PX_POR_M).toDouble(),
-                (-PLANTA_Y0_PX / PLANTA_ESCALA_PX_POR_M).toDouble(),
-                ((PLANTA_LARGURA_PX - PLANTA_X0_PX) / PLANTA_ESCALA_PX_POR_M).toDouble(),
-                ((PLANTA_ALTURA_PX - PLANTA_Y0_PX) / PLANTA_ESCALA_PX_POR_M).toDouble()
+                (-p.x0Px / p.escalaPxPorM).toDouble(),
+                (-p.y0Px / p.escalaPxPorM).toDouble(),
+                ((p.larguraPx - p.x0Px) / p.escalaPxPorM).toDouble(),
+                ((p.alturaPx - p.y0Px) / p.escalaPxPorM).toDouble()
             )
         } else {
             doubleArrayOf(
@@ -574,7 +658,7 @@ fun MapaAndar(
                     s = novoS
                 }
             }
-            .pointerInput(andarId) {
+            .pointerInput(andarId, incluirPortas) {
                 detectTapGestures { toque ->
                     // Converte o toque (pixels) para metros no mapa do prédio.
                     val xm = minX + ((toque.x - ox) / s).toDouble()
