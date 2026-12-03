@@ -2,6 +2,7 @@ package SigaCT.siga_ct
 
 import java.text.Normalizer
 import java.util.PriorityQueue
+import kotlin.math.hypot
 import kotlin.math.sqrt
 
 data class Andar(val id: String, val nome: String, val z: Double, val pai: String?)
@@ -90,6 +91,40 @@ class Grafo(
     fun pontoPerto(no: No): No {
         if (no.tipo != "room" || no.numero.isNullOrBlank()) return no
         return nos["${no.andar}-P${no.numero}"] ?: no
+    }
+
+    /** Nome legível de um ponto do corredor: "Corredor, perto da porta 215". */
+    fun descreverLocal(no: No): String {
+        if (no.tipo != "corridor" || no.nome != "CORREDOR") return no.rotulo
+        val porta = nos.values
+            .filter { it.tipo == "door" && it.andar == no.andar && !it.numero.isNullOrBlank() }
+            .minByOrNull { hypot(it.x - no.x, it.y - no.y) }
+            ?: return "Corredor"
+        return "Corredor, perto da porta ${porta.numero}"
+    }
+
+    /**
+     * Pontos onde medir o Wi-Fi: o eixo dos corredores (no mínimo [espacoM] metros entre um e
+     * outro), as escadas principais e as entradas.
+     */
+    fun pontosDeColeta(espacoM: Double = 2.5): List<No> {
+        val eixo = Regex("-C\\d+$")
+        val escada = Regex("-E\\d$")
+        val lista = mutableListOf<No>()
+        for (andar in andares) {
+            var ultimo: No? = null
+            for (n in nos.values.filter { it.andar == andar.id && eixo.containsMatchIn(it.id) }.sortedBy { it.x }) {
+                val u = ultimo
+                if (u == null || hypot(n.x - u.x, n.y - u.y) >= espacoM) {
+                    lista += n
+                    ultimo = n
+                }
+            }
+            lista += nos.values.filter {
+                it.andar == andar.id && (it.tipo == "exit" || escada.containsMatchIn(it.id))
+            }
+        }
+        return lista
     }
 
     /**

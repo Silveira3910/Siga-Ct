@@ -51,6 +51,10 @@ enum class Escolha { PARTIDA, CHEGADA }
 /** Distância máxima entre pontos escolhidos */
 const val RAIO_TOQUE_M = 5.0
 
+/** Tipos de ponto que dá para tocar no mapa: normal e quando a pessoa saiu da rota. */
+val TOCAVEIS_NORMAL = setOf("room", "exit")
+val TOCAVEIS_CORRECAO = setOf("room", "exit", "door", "stairs")
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,6 +87,19 @@ fun Tela(grafo: Grafo) {
     var corrigindo by remember { mutableStateOf(false) }
     var modoAntes by remember { mutableStateOf(Modo.PARADO) }
 
+    // Wi-Fi: coleta das impressões e recálculo automático durante a navegação.
+    val baseWifi = remember { BaseWifi.carregar(contexto) }
+    var telaColeta by remember { mutableStateOf(false) }
+    var recalcularSozinho by remember { mutableStateOf(false) }
+    var estimativaWifi by remember { mutableStateOf<No?>(null) }
+    var leiturasFora by remember { mutableStateOf(0) }
+
+    // Rastreamento pelos sensores (passos + bússola + barômetro), sem precisar de coleta.
+    val sensores = remember { EstadoSensores() }
+    var rastreador by remember { mutableStateOf<Rastreador?>(null) }
+    var passosFora by remember { mutableStateOf(0) }
+    var localSensores by remember { mutableStateOf<String?>(null) }
+
     val r = rota
     val listaPassos = remember(r) { if (r != null) grafo.gerarPassos(r) else emptyList() }
     val posicao = r?.posicaoEm(progresso)
@@ -93,6 +110,10 @@ fun Tela(grafo: Grafo) {
         val sm = contexto.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         sm.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) != null
     }
+    val temBussola = remember {
+        val sm = contexto.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) != null
+    }
 
 
     fun limparRota() {
@@ -101,6 +122,7 @@ fun Tela(grafo: Grafo) {
         modo = Modo.PARADO
         mensagem = null
         corrigindo = false
+        rastreador = null
     }
 
     fun definirOrigem(no: No?) {
@@ -122,9 +144,10 @@ fun Tela(grafo: Grafo) {
         }
     }
 
-    // Refaz a rota a partir de onde a pessoa disse que está, mantendo o mesmo destino.
-    fun recalcularDe(no: No) {
-        val d = destino ?: return
+    // Refaz a rota a partir de onde a pessoa está, mantendo o mesmo destino.
+    // Retorna false se não achou caminho.
+    fun recalcularDe(no: No): Boolean {
+        val d = destino ?: return false
         val partida = grafo.pontoPerto(no)
         val nova = grafo.rota(partida.id, d.id, evitarEscadas)
         corrigindo = false
@@ -135,17 +158,98 @@ fun Tela(grafo: Grafo) {
                 "Não encontrei um caminho a partir daí."
             }
             modo = modoAntes
-            return
+            return false
         }
-        origem = partida
+        // Ponto do corredor aparece como "Corredor, perto da porta 215" no campo "De".
+        origem = if (partida.tipo == "corridor") {
+            val texto = grafo.descreverLocal(partida)
+            partida.copy(nome = texto, rotulo = texto)
+        } else {
+            partida
+        }
         rota = nova
         progresso = 0.0
         mensagem = null
         andar = partida.andar
         modo = modoAntes
+        return true
     }
 
     val tocarOndeEstou: (No) -> Unit = { no -> recalcularDe(no) }
+
+    val pedirLocalizacao = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        recalcularSozinho = true
+        if (!temPermissaoWifi(contexto)) {
+            mensagem = "Sem a localização o Wi-Fi fica de fora, mas os sensores continuam funcionando."
+        }
+    }
+
+    // Sem barômetro: quando o rastreador chega na escada em que a rota troca de andar,
+    // assume que a pessoa subiu/desceu como a rota manda.
+    fun seguirEscadaDaRota(rr: Rota, rs: Rastreador) {
+        val c = rr.caminho
+        val pos = rs.posicao()
+        for (i in 0 until c.size - 1) {
+            val a = c[i]
+            if (a.tipo != "stairs" || andarBase(a.andar) != rs.andar) continue
+            if (andarBase(c[i + 1].andar) == andarBase(a.andar)) continue
+            if (hypot(a.x - pos.x, a.y - pos.y) > 3.0) continue
+            var j = i + 1
+            while (j + 1 < c.size && andarBase(c[j + 1].andar) != andarBase(c[j].andar)) j++
+            rs.subirEscada(c[j], PASSOS_POR_ANDAR * (j - i))
+            return
+        }
+    }
+
+    // Um passo com o rastreador ligado: anda no mapa e vê se a pessoa saiu da rota.
+    fun passoComSensores(rr: Rota, rs: Rastreador, rumo: Double) {
+        if (sensores.temBarometro) {
+            val andarPeloAr = sensores.andarAtual(grafo) ?: return // entre andares: está na escada
+            if (andarPeloAr != rs.andar) rs.trocarAndar(andarPeloAr)
+        } else if (!rs.naEscada) {
+            seguirEscadaDaRota(rr, rs)
+        }
+        rs.passo(rumo)
+
+        val pos = rs.posicao()
+        val espalhamento = rs.espalhamento()
+        localSensores = "${grafo.descreverLocal(rs.estimativa())} (±${Math.round(espalhamento)} m)"
+        if (espalhamento >= ESPALHAMENTO_CONFIAVEL_M) return
+        if (rs.desvioFirme()) salvarDesvio(contexto, rs.desvioMedio())
+
+        if (rr.distanciaAte(pos) > LIMITE_FORA_DA_ROTA_SENSORES_M) {
+            passosFora++
+            if (passosFora >= PASSOS_FORA_PARA_RECALCULAR) {
+                passosFora = 0
+                modoAntes = Modo.PASSOS
+                if (recalcularDe(rs.estimativa())) mensagem = "Você saiu do caminho. Rota recalculada."
+            }
+        } else {
+            passosFora = 0
+            rr.metrosAte(pos)?.let { progresso = minOf(rr.distanciaM, it) }
+        }
+    }
+
+    // Liga o rastreador junto com a navegação por passos (e desliga quando ela para).
+    LaunchedEffect(modo, recalcularSozinho) {
+        val rr = rota
+        if (modo == Modo.PASSOS && recalcularSozinho && rr != null) {
+            if (rastreador == null) {
+                val p = rr.posicaoEm(progresso)
+                val inicio = grafo.nos.values
+                    .filter { andarBase(it.andar) == andarBase(p.andar) }
+                    .minBy { hypot(it.x - p.x, it.y - p.y) }
+                rastreador = Rastreador(grafo, inicio, desvioSalvo(contexto))
+                sensores.zerarAltura(grafo.andares.firstOrNull { it.id == andarBase(inicio.andar) }?.z ?: 0.0)
+                passosFora = 0
+            }
+        } else {
+            rastreador = null
+            localSensores = null
+        }
+    }
 
     val pedirPermissao = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -206,11 +310,68 @@ fun Tela(grafo: Grafo) {
     }
 
     // Sensor de passos (só escuta enquanto o modo PASSOS estiver ativo).
+    // Com o rastreador ligado, cada passo anda no mapa na direção da bússola; senão, só avança na rota.
     if (modo == Modo.PASSOS) {
         ContadorDePassos {
-            val total = rota?.distanciaM ?: 0.0
-            progresso = minOf(total, progresso + COMPRIMENTO_PASSO_M)
+            val rr = rota
+            val rs = rastreador
+            val rumo = sensores.rumo
+            if (rr != null && rs != null && rumo != null) {
+                passoComSensores(rr, rs, rumo)
+            } else {
+                val total = rota?.distanciaM ?: 0.0
+                progresso = minOf(total, progresso + COMPRIMENTO_PASSO_M)
+            }
         }
+    }
+
+    // Bússola e barômetro (só enquanto o rastreador estiver ligado).
+    if (modo == Modo.PASSOS && recalcularSozinho) {
+        LeitorSensores(sensores)
+    }
+
+    // Recálculo automático: compara o Wi-Fi com a coleta para ver onde a pessoa está.
+    // Fora da rota em 2 leituras seguidas -> refaz a rota dali. Na rota -> corrige os passos.
+    if (modo == Modo.PASSOS && recalcularSozinho && baseWifi.temDados) {
+        LeitorWifi { leitura ->
+            val no = baseWifi.localizar(grafo, leitura) ?: return@LeitorWifi
+            estimativaWifi = no
+            // Com o rastreador ligado, o Wi-Fi só corrige a posição dele quando discorda muito.
+            val rs = rastreador
+            if (rs != null && sensores.rumo != null) {
+                val pos = rs.posicao()
+                if (andarBase(no.andar) != rs.andar || hypot(no.x - pos.x, no.y - pos.y) > 10.0) {
+                    leiturasFora++
+                    if (leiturasFora >= 2) {
+                        leiturasFora = 0
+                        rs.reposicionar(no)
+                    }
+                } else {
+                    leiturasFora = 0
+                }
+                return@LeitorWifi
+            }
+            val rr = rota ?: return@LeitorWifi
+            if (rr.distanciaAte(no) > LIMITE_FORA_DA_ROTA_M) {
+                leiturasFora++
+                if (leiturasFora >= 2) {
+                    leiturasFora = 0
+                    modoAntes = Modo.PASSOS
+                    if (recalcularDe(no)) mensagem = "Você saiu do caminho. Rota recalculada."
+                }
+            } else {
+                leiturasFora = 0
+                val m = rr.metrosAte(no)
+                if (m != null && m - progresso > ADIANTAR_PROGRESSO_M) {
+                    progresso = minOf(rr.distanciaM, m)
+                }
+            }
+        }
+    }
+
+    if (telaColeta) {
+        TelaColeta(grafo, baseWifi, aoVoltar = { telaColeta = false })
+        return
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -250,6 +411,33 @@ fun Tela(grafo: Grafo) {
                 Switch(checked = evitarEscadas, onCheckedChange = { evitarEscadas = it })
                 Spacer(Modifier.width(8.dp))
                 Text("Evitar escadas")
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(checked = recalcularSozinho, onCheckedChange = { ligar ->
+                    if (ligar && baseWifi.temDados && !temPermissaoWifi(contexto)) {
+                        pedirLocalizacao.launch(PERMISSOES_WIFI)
+                    } else {
+                        recalcularSozinho = ligar
+                    }
+                })
+                Spacer(Modifier.width(8.dp))
+                Text("Recalcular sozinho")
+            }
+            if (recalcularSozinho) {
+                Text(
+                    "Usa os passos, a bússola e o barômetro do celular" +
+                            (if (baseWifi.temDados) ", mais o Wi-Fi da coleta." else ".") +
+                            " Segure o celular na frente do corpo, apontando para onde você anda.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray
+                )
+                if (baseWifi.temDados && !localizacaoLigada(contexto)) {
+                    Text(
+                        "Ligue a localização do celular para o app conseguir ler o Wi-Fi.",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
 
             Button(
@@ -364,6 +552,24 @@ fun Tela(grafo: Grafo) {
                                 Text("Faltam ${Math.round(passoAtual.fimM - progresso)} m neste passo")
                             }
                             Text("Restam ${Math.round(total - progresso)} m no total")
+                            if (recalcularSozinho && modo == Modo.PASSOS) {
+                                val sensoresTexto = when {
+                                    !temBussola -> "Sem bússola neste celular: só os passos."
+                                    localSensores == null -> "Sensores: comece a andar."
+                                    else -> "Sensores: $localSensores" +
+                                            if (sensores.temBarometro) " · barômetro" else " · sem barômetro"
+                                }
+                                Text(sensoresTexto, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                            }
+                            val estimativa = estimativaWifi
+                            if (recalcularSozinho && modo == Modo.PASSOS && estimativa != null) {
+                                Text(
+                                    "Wi-Fi: ${grafo.descreverLocal(estimativa)} " +
+                                            "(${grafo.nomeAndar(estimativa.andar)})",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.Gray
+                                )
+                            }
                             Box(
                                 Modifier
                                     .fillMaxWidth()
@@ -444,7 +650,7 @@ fun Tela(grafo: Grafo) {
                     navegando -> null
                     else -> tratarToque
                 },
-                incluirPortas = corrigindo
+                tiposTocaveis = if (corrigindo) TOCAVEIS_CORRECAO else TOCAVEIS_NORMAL
             )
 
             Row(
@@ -461,6 +667,13 @@ fun Tela(grafo: Grafo) {
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.Gray
             )
+
+            TextButton(onClick = {
+                limparRota()
+                telaColeta = true
+            }) {
+                Text("Coleta de Wi-Fi (equipe) · ${baseWifi.pontos.size} pontos medidos")
+            }
         }
     }
 }
@@ -536,7 +749,9 @@ fun SeletorDeLocal(
  *   desenha os corredores do grafo.
  * - Sem navegação: mostra os pontos tocáveis (salas e entradas) e centraliza no início da rota.
  * - Durante a navegação: acompanha o marcador de posição.
- * - Com [incluirPortas] (quando a pessoa saiu da rota), portas e escadas também podem ser tocadas.
+ * - [tiposTocaveis]: tipos de ponto que podem ser tocados (quando a pessoa saiu da rota entram
+ *   portas e escadas). Os pontos de [marcados] também podem, e são desenhados com a cor dada
+ *   (usado na coleta de Wi-Fi).
  *
  * Transformação mundo -> tela: tela = origem + (metros - minimo) * s   (s em pixels por metro).
  */
@@ -550,7 +765,8 @@ fun MapaAndar(
     origemSel: No?,
     destinoSel: No?,
     aoToque: ((No) -> Unit)?,
-    incluirPortas: Boolean = false
+    tiposTocaveis: Set<String> = TOCAVEIS_NORMAL,
+    marcados: Map<String, Color> = emptyMap()
 ) {
     val contexto = LocalContext.current
     val densidade = LocalDensity.current.density
@@ -574,12 +790,10 @@ fun MapaAndar(
         }
     }
 
-    // Pontos que o usuário pode escolher: salas e entradas/saídas (+ portas e escadas).
-    val selecionaveis = remember(andarId, incluirPortas) {
-        nosDoAndar.filter {
-            it.tipo == "room" || it.tipo == "exit" ||
-                    (incluirPortas && (it.tipo == "door" || it.tipo == "stairs"))
-        }
+    // Pontos que o usuário pode escolher (normalmente salas e entradas/saídas).
+    val idsMarcados = marcados.keys
+    val selecionaveis = remember(andarId, tiposTocaveis, idsMarcados) {
+        nosDoAndar.filter { it.tipo in tiposTocaveis || it.id in idsMarcados }
     }
 
     // Limites do mapa em metros: [minX, minY, maxX, maxY]
@@ -658,7 +872,7 @@ fun MapaAndar(
                     s = novoS
                 }
             }
-            .pointerInput(andarId, incluirPortas) {
+            .pointerInput(andarId, selecionaveis) {
                 detectTapGestures { toque ->
                     // Converte o toque (pixels) para metros no mapa do prédio.
                     val xm = minX + ((toque.x - ox) / s).toDouble()
@@ -708,6 +922,14 @@ fun MapaAndar(
                 for (n in selecionaveis) {
                     drawCircle(Color(0xCC00838F), 4.dp.toPx(), ponto(n))
                 }
+            }
+
+            // Pontos marcados com cor própria (coleta de Wi-Fi)
+            for ((id, cor) in marcados) {
+                val n = grafo.nos[id] ?: continue
+                if (n.andar != andarId) continue
+                drawCircle(Color.White, 7.dp.toPx(), ponto(n))
+                drawCircle(cor, 5.dp.toPx(), ponto(n))
             }
 
             // Rota tracejada (com contorno branco para aparecer sobre a planta)
