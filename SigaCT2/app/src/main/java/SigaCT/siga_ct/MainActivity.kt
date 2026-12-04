@@ -2,6 +2,7 @@ package SigaCT.siga_ct
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.hardware.GeomagneticField
 import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.os.Build
@@ -70,13 +71,17 @@ data class OpcoesDebug(
 /** Distância máxima de toque */
 const val RAIO_TOQUE_M = 10.0
 
+/** Tipos de ponto que dá para tocar no mapa: normal e quando a pessoa saiu da rota. */
+val TOCAVEIS_NORMAL = setOf("room", "exit")
+val TOCAVEIS_CORRECAO = setOf("room", "exit", "door", "stairs")
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val grafo = CarregadorGrafo.deAssets(this)
         val viewModel = ViewModelProvider(
             this,
-            NavegacaoViewModelFabrica(grafo, PreferenciasVazias)
+            NavegacaoViewModelFabrica(grafo, PreferenciasDoApp(this))
         )[NavegacaoViewModel::class.java]
 
         setContent {
@@ -94,7 +99,16 @@ private fun diferencaAngularGraus(a: Float, b: Float): Float {
     return abs(diff)
 }
 
-/** Direção em graus (0 = Norte/+Y tela, 90 = Leste/+X tela) do segmento da rota. */
+/**
+ * Azimute da bússola (graus a partir do norte magnético) -> direção no sistema do mapa
+ * (graus; 0 = para a direita da planta, 90 = para baixo). Ver NORTE_NO_MAPA_GRAUS.
+ */
+private fun azimuteNoMapa(azimute: Float, declinacao: Float): Float {
+    val graus = azimute + declinacao + NORTE_NO_MAPA_GRAUS.toFloat()
+    return ((graus % 360f) + 360f) % 360f
+}
+
+/** Direção em graus do segmento da rota, no sistema do mapa (0 = direita da planta, 90 = para baixo). */
 private fun rumoSegmentoAtualGraus(rota: Rota, progressoM: Double): Float? {
     if (rota.caminho.size < 2 || rota.pesos.isEmpty()) return null
     var restante = progressoM.coerceIn(0.0, rota.distanciaM)
@@ -106,8 +120,8 @@ private fun rumoSegmentoAtualGraus(rota: Rota, progressoM: Double): Float? {
             val dx = b.x - a.x
             val dy = b.y - a.y
             if (hypot(dx, dy) < 1e-4) return null
-            // No plano do mapa: +X = Leste (90°), +Y = Sul/baixo (180°)
-            val ang = Math.toDegrees(atan2(dx, dy)).toFloat()
+            // No plano do mapa: +X = direita da planta (0°), +Y = para baixo (90°)
+            val ang = Math.toDegrees(atan2(dy, dx)).toFloat()
             return ((ang % 360f) + 360f) % 360f
         }
         restante -= peso
@@ -124,18 +138,32 @@ fun Tela(viewModel: NavegacaoViewModel) {
     var escolhendo by remember { mutableStateOf(Escolha.PARTIDA) }
     var opcoesDebug by remember { mutableStateOf(OpcoesDebug()) }
     var azimuteGraus by remember { mutableStateOf<Float?>(null) }
-    var autoRecalcularDesvio by remember { mutableStateOf(false) }
     var passosForaRumo by remember { mutableIntStateOf(0) }
+
+    // Wi-Fi: coleta das impressões (tela da equipe) e posição durante a navegação.
+    val baseWifi = remember { BaseWifi.carregar(contexto) }
+    var telaColeta by remember { mutableStateOf(false) }
 
     val r = estado.rota
     val progresso = estado.progressoM
     val passoAtual = estado.passoAtual
     val navegando = estado.navegando
+    val corrigindo = estado.corrigindo
+    val recalcularSozinho = estado.config.recalcularSozinho
 
     val sensorDisponivel = remember {
         val sm = contexto.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         sm.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) != null
     }
+    val temBussola = remember {
+        val sm = contexto.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) != null
+    }
+    val declinacao = remember {
+        GeomagneticField(LATITUDE_CT, LONGITUDE_CT, ALTITUDE_CT, System.currentTimeMillis()).declination
+    }
+    // Para onde o celular aponta, no sistema do mapa (cone no mapa e aviso de direção).
+    val rumoMapa = azimuteGraus?.let { azimuteNoMapa(it, declinacao) }
 
     LaunchedEffect(r, navegando) {
         passosForaRumo = 0
@@ -152,6 +180,17 @@ fun Tela(viewModel: NavegacaoViewModel) {
             if (estado.destino == null) escolhendo = Escolha.CHEGADA
         } else {
             viewModel.definirDestino(no)
+        }
+    }
+
+    val pedirLocalizacao = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        viewModel.definirRecalcularSozinho(true)
+        if (!temPermissaoWifi(contexto)) {
+            viewModel.mostrarMensagem(
+                "Sem a localização o Wi-Fi fica de fora, mas os sensores continuam funcionando."
+            )
         }
     }
 
@@ -187,10 +226,13 @@ fun Tela(viewModel: NavegacaoViewModel) {
     }
 
     fun aoDetectarPasso() {
-        viewModel.registrarPasso()
+        // Com "Recalcular sozinho" o rastreador do ViewModel cuida do desvio.
+        viewModel.registrarPassoDoSensor()
+        if (viewModel.estado.value.config.recalcularSozinho) return
+
         val rotaAtual = viewModel.estado.value.rota ?: return
         val progAtual = viewModel.estado.value.progressoM
-        val rumoAtual = azimuteGraus
+        val rumoAtual = rumoMapa
         val rumoEsperado = rumoSegmentoAtualGraus(rotaAtual, progAtual)
 
         if (rumoAtual != null && rumoEsperado != null) {
@@ -199,13 +241,9 @@ fun Tela(viewModel: NavegacaoViewModel) {
                 passosForaRumo += 1
                 if (passosForaRumo >= 3) {
                     passosForaRumo = 0
-                    if (autoRecalcularDesvio) {
-                        viewModel.recalcularDaPosicaoAtual("Desvio detectado: rota recalculada")
-                    } else {
-                        viewModel.mostrarMensagem(
-                            "Direção diferente da rota (${delta.roundToInt()}°). Toque em \"Recalcular daqui\" se virou errado."
-                        )
-                    }
+                    viewModel.mostrarMensagem(
+                        "Direção diferente da rota (${delta.roundToInt()}°). Se virou errado, toque em \"Saí da rota\"."
+                    )
                 }
             } else {
                 passosForaRumo = 0
@@ -231,6 +269,28 @@ fun Tela(viewModel: NavegacaoViewModel) {
         ContadorDePassos {
             aoDetectarPasso()
         }
+    }
+
+    // Rastreador pelos sensores: liga junto com a navegação por passos e desliga quando ela para.
+    LaunchedEffect(estado.modo, recalcularSozinho) {
+        viewModel.atualizarRastreador()
+    }
+
+    // Bússola e barômetro do rastreador.
+    if (estado.modo == Modo.PASSOS && recalcularSozinho) {
+        LeitorSensores(viewModel.sensores)
+    }
+
+    // Wi-Fi: compara a leitura com a coleta para saber onde a pessoa está.
+    if (estado.modo == Modo.PASSOS && recalcularSozinho && baseWifi.temDados) {
+        LeitorWifi { leitura ->
+            baseWifi.localizar(grafo, leitura)?.let { viewModel.posicaoPeloWifi(it) }
+        }
+    }
+
+    if (telaColeta) {
+        TelaColeta(grafo, baseWifi, aoVoltar = { telaColeta = false })
+        return
     }
 
     Column(
@@ -273,6 +333,35 @@ fun Tela(viewModel: NavegacaoViewModel) {
                         modifier = Modifier.weight(1f),
                         aoMudar = { viewModel.definirDebug(it) }
                     )
+                }
+
+                OpcaoComSwitch(
+                    texto = "Recalcular sozinho se eu sair da rota",
+                    marcado = recalcularSozinho,
+                    modifier = Modifier.fillMaxWidth(),
+                    aoMudar = { ligar ->
+                        if (ligar && baseWifi.temDados && !temPermissaoWifi(contexto)) {
+                            pedirLocalizacao.launch(PERMISSOES_WIFI)
+                        } else {
+                            viewModel.definirRecalcularSozinho(ligar)
+                        }
+                    }
+                )
+                if (recalcularSozinho) {
+                    Text(
+                        "Funciona com \"Usar passos do celular\": usa os passos, a bússola e o barômetro" +
+                                (if (baseWifi.temDados) ", mais o Wi-Fi da coleta." else ".") +
+                                " Segure o celular na frente do corpo, apontando para onde você anda.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (baseWifi.temDados && !localizacaoLigada(contexto)) {
+                        Text(
+                            "Ligue a localização do celular para o app conseguir ler o Wi-Fi.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
 
                 if (estado.config.debug) {
@@ -373,41 +462,67 @@ fun Tela(viewModel: NavegacaoViewModel) {
                         }
                     }
 
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        if (estado.modo == Modo.PARADO) {
-                            BotaoPrincipal("▶ Simular caminhada") { viewModel.iniciarSimulacao() }
-                            BotaoSecundario("Usar passos do celular") { iniciarPassos() }
-                        } else {
-                            BotaoPrincipal("Pausar") { viewModel.pausar() }
-                            if (estado.modo == Modo.PASSOS) {
-                                BotaoSecundario("+1 passo") { aoDetectarPasso() }
-                                BotaoSecundario("+5 passos") { viewModel.registrarPassos(5) }
+                    if (corrigindo) {
+                        // Saiu da rota: pergunta onde a pessoa está
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    "Onde você está agora?",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    "Digite o número da porta mais perto de você " +
+                                            "ou toque no mapa onde você está.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                SeletorDeLocal("Estou perto de", grafo, null, CorVoce) { no ->
+                                    if (no != null) viewModel.estouEm(no)
+                                }
+                                BotaoSecundario("Cancelar") { viewModel.cancelarCorrecao() }
                             }
                         }
-                        if (navegando) {
-                            BotaoSecundario("Recalcular daqui") {
-                                passosForaRumo = 0
-                                viewModel.mostrarMensagem(null)
-                                viewModel.recalcularDaPosicaoAtual("Rota recalculada da posição atual")
+                    } else {
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (estado.modo == Modo.PARADO) {
+                                BotaoPrincipal("▶ Simular caminhada") { viewModel.iniciarSimulacao() }
+                                BotaoSecundario("Usar passos do celular") { iniciarPassos() }
+                            } else {
+                                BotaoPrincipal("Pausar") { viewModel.pausar() }
+                                if (estado.modo == Modo.PASSOS) {
+                                    BotaoSecundario("+1 passo") { aoDetectarPasso() }
+                                    BotaoSecundario("+5 passos") { viewModel.registrarPassos(5) }
+                                }
+                            }
+                            if (navegando) {
+                                BotaoSecundario("Saí da rota") {
+                                    passosForaRumo = 0
+                                    viewModel.sairDaRota()
+                                }
+                                BotaoSecundario("Recalcular daqui") {
+                                    passosForaRumo = 0
+                                    viewModel.mostrarMensagem(null)
+                                    viewModel.recalcularDaPosicaoAtual("Rota recalculada da posição atual")
+                                }
+                            }
+                            if (progresso > 0.0 || navegando) {
+                                BotaoSecundario("Reiniciar") { viewModel.reiniciar() }
                             }
                         }
-                        if (progresso > 0.0 || navegando) {
-                            BotaoSecundario("Reiniciar") { viewModel.reiniciar() }
-                        }
-                    }
-
-                    if (navegando) {
-                        CheckboxDebug(
-                            "Auto-recalcular se desviar na bússola",
-                            autoRecalcularDesvio
-                        ) { autoRecalcularDesvio = it }
                     }
                 }
 
-                if (navegando) {
+                if (navegando && !corrigindo) {
                     val total = r.distanciaM
                     val fracao = if (total > 0) (progresso / total).toFloat().coerceIn(0f, 1f) else 1f
                     Surface(
@@ -442,6 +557,27 @@ fun Tela(viewModel: NavegacaoViewModel) {
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color.White.copy(alpha = 0.85f)
                             )
+                            if (recalcularSozinho && estado.modo == Modo.PASSOS) {
+                                val local = estado.localSensores
+                                val sensoresTexto = when {
+                                    !temBussola -> "Sem bússola neste celular: só os passos."
+                                    local == null -> "Sensores: comece a andar."
+                                    else -> "Sensores: $local" +
+                                            if (viewModel.sensores.temBarometro) " · barômetro" else " · sem barômetro"
+                                }
+                                Text(
+                                    sensoresTexto,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.White.copy(alpha = 0.75f)
+                                )
+                                estado.estimativaWifi?.let { pelaRede ->
+                                    Text(
+                                        "Wi-Fi: ${grafo.descreverLocal(pelaRede)} (${grafo.nomeAndar(pelaRede.andar)})",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color.White.copy(alpha = 0.75f)
+                                    )
+                                }
+                            }
                             Spacer(Modifier.height(2.dp))
                             Box(
                                 Modifier
@@ -523,7 +659,13 @@ fun Tela(viewModel: NavegacaoViewModel) {
                     }
                 }
 
-                if (!navegando) {
+                if (corrigindo) {
+                    Text(
+                        "Toque no mapa onde você está (salas, portas ou escadas).",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                } else if (!navegando) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -547,13 +689,18 @@ fun Tela(viewModel: NavegacaoViewModel) {
                     rota = r,
                     andarId = estado.andarVisivel,
                     posicao = if (navegando) estado.posicao else null,
-                    seguir = navegando,
+                    seguir = navegando && !corrigindo,
                     origemSel = estado.origem,
                     destinoSel = estado.destino,
-                    azimuteGraus = if (navegando) azimuteGraus else null,
+                    rumoGraus = if (navegando) rumoMapa else null,
                     debug = estado.config.debug,
                     opcoesDebug = opcoesDebug,
-                    aoToque = if (navegando) null else tratarToque
+                    aoToque = when {
+                        corrigindo -> { no: No -> viewModel.estouEm(no) }
+                        navegando -> null
+                        else -> tratarToque
+                    },
+                    tiposTocaveis = if (corrigindo) TOCAVEIS_CORRECAO else TOCAVEIS_NORMAL
                 )
 
                 Row(
@@ -571,6 +718,13 @@ fun Tela(viewModel: NavegacaoViewModel) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+
+            TextButton(onClick = {
+                viewModel.pausar()
+                telaColeta = true
+            }) {
+                Text("Coleta de Wi-Fi (equipe) · ${baseWifi.pontos.size} pontos medidos")
             }
 
             Spacer(Modifier.navigationBarsPadding())
@@ -873,19 +1027,26 @@ fun MapaAndar(
     seguir: Boolean,
     origemSel: No?,
     destinoSel: No?,
-    azimuteGraus: Float? = null,
+    /** Para onde o celular aponta, no sistema do mapa (graus; 0 = direita da planta, 90 = para baixo). */
+    rumoGraus: Float? = null,
     debug: Boolean = false,
     opcoesDebug: OpcoesDebug = OpcoesDebug(),
-    aoToque: ((No) -> Unit)?
+    aoToque: ((No) -> Unit)?,
+    /** Tipos de ponto que dá para tocar (quando a pessoa saiu da rota entram portas e escadas). */
+    tiposTocaveis: Set<String> = TOCAVEIS_NORMAL,
+    /** Pontos desenhados com cor própria e que também podem ser tocados (coleta de Wi-Fi). */
+    marcados: Map<String, Color> = emptyMap()
 ) {
     val contexto = LocalContext.current
     val densidade = LocalDensity.current.density
-    val planta = remember { carregarPlanta(contexto) }
-    val usaPlanta = planta != null && andarId == PLANTA_ANDAR
+    // Planta do andar (mezaninos usam a do andar de baixo); sem planta, desenha os corredores do grafo.
+    val infoPlanta = remember(andarId) { plantaDoAndar(grafo, andarId) }
+    val planta = remember(infoPlanta) { infoPlanta?.let { carregarPlanta(contexto, it) } }
+    val usaPlanta = infoPlanta != null && planta != null
 
-    var escalaPxPorM by remember { mutableFloatStateOf(PLANTA_ESCALA_PX_POR_M) }
-    var x0Px by remember { mutableFloatStateOf(PLANTA_X0_PX) }
-    var y0Px by remember { mutableFloatStateOf(PLANTA_Y0_PX) }
+    var escalaPxPorM by remember(infoPlanta) { mutableFloatStateOf(infoPlanta?.escalaPxPorM ?: 1f) }
+    var x0Px by remember(infoPlanta) { mutableFloatStateOf(infoPlanta?.x0Px ?: 0f) }
+    var y0Px by remember(infoPlanta) { mutableFloatStateOf(infoPlanta?.y0Px ?: 0f) }
 
     var s by remember { mutableFloatStateOf(1f) }
     var ox by remember { mutableFloatStateOf(0f) }
@@ -903,17 +1064,19 @@ fun MapaAndar(
         }
     }
 
-    val selecionaveis = remember(andarId) {
-        nosDoAndar.filter { it.tipo == "room" || it.tipo == "exit" }
+    val idsMarcados = marcados.keys
+    val selecionaveis = remember(andarId, tiposTocaveis, idsMarcados) {
+        nosDoAndar.filter { it.tipo in tiposTocaveis || it.id in idsMarcados }
     }
 
     val limites = remember(andarId, usaPlanta, escalaPxPorM, x0Px, y0Px) {
-        if (usaPlanta) {
+        val p = infoPlanta
+        if (usaPlanta && p != null) {
             doubleArrayOf(
                 (-x0Px / escalaPxPorM).toDouble(),
                 (-y0Px / escalaPxPorM).toDouble(),
-                ((PLANTA_LARGURA_PX - x0Px) / escalaPxPorM).toDouble(),
-                ((PLANTA_ALTURA_PX - y0Px) / escalaPxPorM).toDouble()
+                ((p.larguraPx - x0Px) / escalaPxPorM).toDouble(),
+                ((p.alturaPx - y0Px) / escalaPxPorM).toDouble()
             )
         } else {
             doubleArrayOf(
@@ -947,11 +1110,12 @@ fun MapaAndar(
     }
 
     fun imprimirCalibracao() {
+        // Linha pronta para colar em PLANTAS (Planta.kt)
         android.util.Log.d(
             "CalibracaoPlanta",
-            "PLANTA_ESCALA_PX_POR_M = ${"%.2f".format(escalaPxPorM)}f, " +
-                    "PLANTA_X0_PX = ${"%.1f".format(x0Px)}f, " +
-                    "PLANTA_Y0_PX = ${"%.1f".format(y0Px)}f"
+            "${infoPlanta?.arquivo} (${infoPlanta?.andar}): escala = ${"%.2f".format(escalaPxPorM)}f, " +
+                    "x0 = ${"%.1f".format(x0Px)}f, " +
+                    "y0 = ${"%.1f".format(y0Px)}f"
         )
     }
 
@@ -990,7 +1154,7 @@ fun MapaAndar(
                         s = novoS
                     }
                 }
-                .pointerInput(andarId, minX, minY, s, ox, oy) {
+                .pointerInput(andarId, minX, minY, s, ox, oy, selecionaveis) {
                     detectTapGestures { toque ->
                         val xm = minX + ((toque.x - ox) / s).toDouble()
                         val ym = minY + ((toque.y - oy) / s).toDouble()
@@ -1111,6 +1275,14 @@ fun MapaAndar(
                     )
                 }
 
+                // Pontos marcados com cor própria (coleta de Wi-Fi)
+                for ((id, cor) in marcados) {
+                    val n = grafo.nos[id] ?: continue
+                    if (n.andar != andarId) continue
+                    drawCircle(Color.White, 7.dp.toPx(), ponto(n))
+                    drawCircle(cor, 5.dp.toPx(), ponto(n))
+                }
+
                 if (origemSel != null && origemSel.andar == andarId) {
                     drawCircle(Color.White, 12.dp.toPx(), ponto(origemSel))
                     drawCircle(CorPartida, 9.dp.toPx(), ponto(origemSel))
@@ -1127,10 +1299,11 @@ fun MapaAndar(
                         ox + ((posicao.x - minX) * s).toFloat(),
                         oy + ((posicao.y - minY) * s).toFloat()
                     )
-                    if (azimuteGraus != null) {
-                        val rad = Math.toRadians(azimuteGraus.toDouble())
-                        val dirX = sin(rad).toFloat()
-                        val dirY = (-cos(rad)).toFloat()
+                    if (rumoGraus != null) {
+                        // Sistema do mapa: 0° aponta para a direita da tela, 90° para baixo.
+                        val rad = Math.toRadians(rumoGraus.toDouble())
+                        val dirX = cos(rad).toFloat()
+                        val dirY = sin(rad).toFloat()
                         val perpX = -dirY
                         val perpY = dirX
 
@@ -1260,9 +1433,11 @@ fun MapaAndar(
                         OutlinedButton(onClick = { escalaPxPorM -= 0.2f; imprimirCalibracao() }) { Text("Esc -0.2") }
                         OutlinedButton(onClick = { escalaPxPorM += 0.2f; imprimirCalibracao() }) { Text("Esc +0.2") }
                         OutlinedButton(onClick = {
-                            escalaPxPorM = PLANTA_ESCALA_PX_POR_M
-                            x0Px = PLANTA_X0_PX
-                            y0Px = PLANTA_Y0_PX
+                            infoPlanta?.let {
+                                escalaPxPorM = it.escalaPxPorM
+                                x0Px = it.x0Px
+                                y0Px = it.y0Px
+                            }
                             imprimirCalibracao()
                         }) { Text("Reset") }
                     }

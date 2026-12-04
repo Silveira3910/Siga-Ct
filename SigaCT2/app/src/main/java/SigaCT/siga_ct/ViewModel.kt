@@ -6,11 +6,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlin.math.hypot
 
 
 interface Preferencias {
     fun lerComprimentoPasso(): Double
     fun salvarComprimentoPasso(valor: Double)
+    /** Erro da bússola aprendido pelo rastreador numa navegação anterior (radianos). */
+    fun lerDesvioBussola(): Double? = null
+    fun salvarDesvioBussola(valor: Double) {}
 }
 
 object PreferenciasVazias : Preferencias {
@@ -22,7 +26,8 @@ object PreferenciasVazias : Preferencias {
 data class Configuracoes(
     val evitarEscadas: Boolean = false,           // Acessibilidade
     val comprimentoPassoM: Double = COMPRIMENTO_PASSO_M, // Calibração do passo
-    val debug: Boolean = false                    // Desenvolvedor
+    val debug: Boolean = false,                   // Desenvolvedor
+    val recalcularSozinho: Boolean = false        // Rastreador pelos sensores (+ Wi-Fi, se tiver coleta)
 )
 
 /** Tudo o que a tela mostra e chama funções do ViewModel. */
@@ -39,6 +44,9 @@ data class EstadoTela(
     val progressoM: Double = 0.0,        // metros já percorridos na rota
     val passosContados: Int = 0,
     val noSelecionado: No? = null,       // ponto tocado "Definir origem aqui"
+    val corrigindo: Boolean = false,     // "Saí da rota": esperando a pessoa dizer onde está
+    val localSensores: String? = null,   // onde o rastreador acha que a pessoa está
+    val estimativaWifi: No? = null,      // onde o Wi-Fi acha que a pessoa está
     val config: Configuracoes = Configuracoes()
 ) {
     val navegando: Boolean get() = rota != null && navegacaoAtiva
@@ -65,6 +73,13 @@ class NavegacaoViewModel(
         )
     )
     val estado: StateFlow<EstadoTela> = _estado.asStateFlow()
+
+    /** Bússola e barômetro: o LeitorSensores da tela vai preenchendo enquanto o rastreador está ligado. */
+    val sensores = EstadoSensores()
+    private var rastreador: Rastreador? = null
+    private var passosFora = 0
+    private var leiturasFora = 0
+    private var modoAntes = Modo.PARADO
 
 
     /**
@@ -119,6 +134,47 @@ class NavegacaoViewModel(
         return aplicarRota(aqui, d, textoAviso, manterNavegacao = true)
     }
 
+    /** "Saí da rota": pausa até a pessoa dizer onde está (número da porta ou toque no mapa). */
+    fun sairDaRota() {
+        val e = _estado.value
+        if (!e.navegando || e.corrigindo) return
+        modoAntes = e.modo
+        _estado.update { it.copy(modo = Modo.PARADO, corrigindo = true, mensagem = null) }
+    }
+
+    fun cancelarCorrecao() {
+        _estado.update { it.copy(corrigindo = false, modo = modoAntes) }
+    }
+
+    /** Resposta do "Saí da rota". */
+    fun estouEm(no: No) {
+        recalcularDe(no, "Rota recalculada a partir de onde você está")
+    }
+
+    /**
+     * Refaz a rota a partir de [no], mantendo o destino, e continua como estava (simulação ou passos).
+     * Se [no] é uma sala, começa pela porta dela no corredor.
+     */
+    private fun recalcularDe(no: No, textoAviso: String): Boolean {
+        val e = _estado.value
+        val d = e.destino ?: return false
+        val voltar = if (e.corrigindo) modoAntes else e.modo
+        val partida = grafo.pontoPerto(no)
+        // Ponto do corredor aparece como "Corredor, perto da porta 215" no campo "De".
+        val origem = if (partida.tipo == "corridor") {
+            val texto = grafo.descreverLocal(partida)
+            partida.copy(nome = texto, rotulo = texto)
+        } else {
+            partida
+        }
+        _estado.update { it.copy(corrigindo = false) }
+        val ok = aplicarRota(origem, d, textoAviso, manterNavegacao = true)
+        _estado.update { it.copy(modo = voltar) }
+        passosFora = 0
+        leiturasFora = 0
+        return ok
+    }
+
     private fun recalcularEntrePontos() {
         val e = _estado.value
         val o = e.origem
@@ -140,7 +196,8 @@ class NavegacaoViewModel(
                 navegacaoAtiva = false,
                 passosContados = 0,
                 mensagem = null,
-                aviso = null
+                aviso = null,
+                corrigindo = false
             )
         }
     }
@@ -194,6 +251,7 @@ class NavegacaoViewModel(
                 aviso = aviso,
                 mensagem = null,
                 noSelecionado = null,
+                corrigindo = false,
                 andarVisivel = o.andar
             )
         }
@@ -232,6 +290,7 @@ class NavegacaoViewModel(
                 progressoM = 0.0,
                 passosContados = 0,
                 aviso = null,
+                corrigindo = false,
                 andarVisivel = it.rota?.caminho?.first()?.andar ?: it.andarVisivel
             )
         }
@@ -256,9 +315,15 @@ class NavegacaoViewModel(
     private fun avancarMetros(metros: Double) {
         val e = _estado.value
         val r = e.rota ?: return
+        moverPara(minOf(r.distanciaM, e.progressoM + metros))
+    }
+
+    /** Põe a posição em [novo] metros da rota (o rastreador e o Wi-Fi também podem voltar). */
+    private fun moverPara(novo: Double) {
+        val e = _estado.value
+        val r = e.rota ?: return
         val total = r.distanciaM
         val antes = r.posicaoEm(e.progressoM)
-        val novo = minOf(total, e.progressoM + metros)
         val depois = r.posicaoEm(novo)
         val chegou = novo >= total
         val mudouAndar = depois.andar != antes.andar
@@ -275,6 +340,132 @@ class NavegacaoViewModel(
                 aviso = avisoNovo ?: it.aviso,
                 andarVisivel = if (mudouAndar) depois.andar else it.andarVisivel
             )
+        }
+    }
+
+    // ---------- Recálculo automático (rastreador pelos sensores + Wi-Fi) ----------
+
+    /** Liga o rastreador junto com a navegação por passos e desliga quando ela para. */
+    fun atualizarRastreador() {
+        val e = _estado.value
+        val r = e.rota
+        if (e.modo == Modo.PASSOS && e.config.recalcularSozinho && r != null) {
+            if (rastreador == null) {
+                val p = r.posicaoEm(e.progressoM)
+                val inicio = grafo.nos.values
+                    .filter { andarBase(it.andar) == andarBase(p.andar) }
+                    .minBy { hypot(it.x - p.x, it.y - p.y) }
+                rastreador = Rastreador(grafo, inicio, preferencias.lerDesvioBussola())
+                sensores.zerarAltura(grafo.andares.firstOrNull { it.id == andarBase(inicio.andar) }?.z ?: 0.0)
+                passosFora = 0
+            }
+        } else if (rastreador != null) {
+            rastreador = null
+            sensores.esquecerAltura()
+            _estado.update { it.copy(localSensores = null) }
+        }
+    }
+
+    /**
+     * Passo vindo do sensor do celular. Com o rastreador ligado, o passo anda no mapa na direção da
+     * bússola e serve para ver se a pessoa saiu da rota; senão, só avança na rota.
+     */
+    fun registrarPassoDoSensor() {
+        val e = _estado.value
+        val r = e.rota
+        val rs = rastreador
+        val rumo = sensores.rumo
+        if (e.modo != Modo.PASSOS || r == null || rs == null || rumo == null) {
+            registrarPasso()
+            return
+        }
+        _estado.update { it.copy(passosContados = it.passosContados + 1) }
+
+        if (sensores.temBarometro) {
+            val andarPeloAr = sensores.andarAtual(grafo) ?: return // entre andares: está na escada
+            if (andarPeloAr != rs.andar) rs.trocarAndar(andarPeloAr)
+        } else if (!rs.naEscada) {
+            seguirEscadaDaRota(r, rs)
+        }
+        rs.passo(rumo, e.config.comprimentoPassoM)
+
+        val pos = rs.posicao()
+        val espalhamento = rs.espalhamento()
+        _estado.update {
+            it.copy(localSensores = "${grafo.descreverLocal(rs.estimativa())} (±${Math.round(espalhamento)} m)")
+        }
+        if (espalhamento >= ESPALHAMENTO_CONFIAVEL_M) {
+            // Rastreador ainda sem certeza: segue a rota como sem ele, para a posição não travar.
+            avancarMetros(e.config.comprimentoPassoM)
+            return
+        }
+        if (rs.desvioFirme()) preferencias.salvarDesvioBussola(rs.desvioMedio())
+
+        if (r.distanciaAte(pos) > LIMITE_FORA_DA_ROTA_SENSORES_M) {
+            passosFora++
+            if (passosFora >= PASSOS_FORA_PARA_RECALCULAR) {
+                recalcularDe(rs.estimativa(), "Você saiu do caminho. Rota recalculada.")
+            }
+        } else {
+            passosFora = 0
+            r.metrosAte(pos)?.let { moverPara(minOf(r.distanciaM, it)) }
+        }
+    }
+
+    /**
+     * Sem barômetro: quando o rastreador chega na escada em que a rota troca de andar,
+     * assume que a pessoa subiu/desceu como a rota manda.
+     */
+    private fun seguirEscadaDaRota(r: Rota, rs: Rastreador) {
+        val c = r.caminho
+        val pos = rs.posicao()
+        for (i in 0 until c.size - 1) {
+            val a = c[i]
+            if (a.tipo != "stairs" || andarBase(a.andar) != rs.andar) continue
+            if (andarBase(c[i + 1].andar) == andarBase(a.andar)) continue
+            if (hypot(a.x - pos.x, a.y - pos.y) > 3.0) continue
+            var j = i + 1
+            while (j + 1 < c.size && andarBase(c[j + 1].andar) != andarBase(c[j].andar)) j++
+            rs.subirEscada(c[j], PASSOS_POR_ANDAR * (j - i))
+            return
+        }
+    }
+
+    /**
+     * Posição pelo Wi-Fi (comparando com a coleta). Com o rastreador ligado, só corrige a posição dele
+     * quando discorda muito; sem ele, fora da rota em 2 leituras seguidas -> recalcula, e na rota
+     * adianta o progresso se os passos ficaram para trás.
+     */
+    fun posicaoPeloWifi(no: No) {
+        _estado.update { it.copy(estimativaWifi = no) }
+        val e = _estado.value
+        if (e.modo != Modo.PASSOS) return
+        val rs = rastreador
+        if (rs != null && sensores.rumo != null) {
+            val pos = rs.posicao()
+            if (andarBase(no.andar) != rs.andar || hypot(no.x - pos.x, no.y - pos.y) > 10.0) {
+                leiturasFora++
+                if (leiturasFora >= 2) {
+                    leiturasFora = 0
+                    rs.reposicionar(no)
+                }
+            } else {
+                leiturasFora = 0
+            }
+            return
+        }
+        val r = e.rota ?: return
+        if (r.distanciaAte(no) > LIMITE_FORA_DA_ROTA_M) {
+            leiturasFora++
+            if (leiturasFora >= 2) {
+                recalcularDe(no, "Você saiu do caminho. Rota recalculada.")
+            }
+        } else {
+            leiturasFora = 0
+            val m = r.metrosAte(no)
+            if (m != null && m - e.progressoM > ADIANTAR_PROGRESSO_M) {
+                moverPara(minOf(r.distanciaM, m))
+            }
         }
     }
 
@@ -319,6 +510,11 @@ class NavegacaoViewModel(
         _estado.update { it.copy(config = it.config.copy(debug = valor)) }
     }
 
+    fun definirRecalcularSozinho(valor: Boolean) {
+        _estado.update { it.copy(config = it.config.copy(recalcularSozinho = valor)) }
+        atualizarRastreador()
+    }
+
     companion object {
         const val PASSO_MIN_M = 0.40
         const val PASSO_MAX_M = 1.00
@@ -332,4 +528,4 @@ class NavegacaoViewModelFabrica(
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T =
         NavegacaoViewModel(grafo, preferencias) as T
-}
+}
